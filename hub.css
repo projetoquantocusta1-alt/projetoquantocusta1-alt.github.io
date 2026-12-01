@@ -310,3 +310,36 @@ dialog.empresa::backdrop { background: rgba(20,40,63,.55); }
 .div-top .uf { font-size: .78em; color: var(--suave); font-weight: 700; }
 .div-top .d-val { margin-left: auto; font-variant-numeric: tabular-nums; }
 .div-top .d-acima { color: var(--vermelho); font-weight: 700; font-size: .85em; }
+
+/* ---------------------------------------------------------------- home: blocos recolhidos + guia interativo */
+.guia-linha { margin: 20px 0 4px; }
+.guia-btn { display: inline-flex; align-items: center; gap: 8px; background: #E6F0F9; color: var(--azul-esc); border: 1px solid var(--linha); border-radius: 999px; padding: 9px 16px; font: 700 14px var(--sans); cursor: pointer; }
+.guia-btn:hover { background: #d8e8f6; }
+.guia-btn .emoji { font-size: 16px; }
+.recolhe { border: 1px solid var(--linha); border-radius: 12px; margin: 12px 0; background: var(--painel); }
+.recolhe > summary { list-style: none; cursor: pointer; padding: 15px 18px; display: flex; align-items: center; gap: 12px; }
+.recolhe > summary::-webkit-details-marker { display: none; }
+.recolhe > summary::before { content: "▸"; color: var(--azul); font-size: 14px; line-height: 1; }
+.recolhe[open] > summary::before { content: "▾"; }
+.recolhe > summary .rc-t { font: 700 20px var(--serif, "Manrope"); color: var(--marinho); }
+.recolhe > summary .rc-h { margin-left: auto; font: 400 13px var(--sans); color: var(--suave); }
+.recolhe[open] > summary { border-bottom: 1px solid var(--linha); }
+.recolhe > *:not(summary) { margin: 0; padding: 16px 18px; }
+.recolhe > summary:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; border-radius: 12px; }
+
+/* guia interativo (tour) */
+.gt-veu { position: fixed; inset: 0; z-index: 9999; }
+.gt-foco { box-shadow: 0 0 0 9999px rgba(10,20,40,.62); border-radius: 12px; pointer-events: none; transition: left .18s, top .18s, width .18s, height .18s; }
+.gt-balao { background: var(--painel); border: 1px solid var(--linha); border-radius: 14px; box-shadow: 0 18px 50px rgba(10,20,40,.28); padding: 18px 20px; max-width: 360px; }
+.gt-balao .gt-selo { display: inline-block; margin: 0 0 8px; padding: 4px 11px; border-radius: 999px; background: #E6F0F9; color: var(--azul-esc); font: 700 11px var(--sans); letter-spacing: .05em; text-transform: uppercase; }
+.gt-balao h3 { margin: 0 0 6px; font: 700 19px var(--serif, "Manrope"); color: var(--marinho); }
+.gt-balao .gt-txt { margin: 0 0 16px; font: 400 15px/1.5 var(--sans); color: var(--tinta); }
+.gt-bts { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gt-bts .gt-nav { display: flex; gap: 8px; }
+.gt-bts button { font: 700 14px var(--sans); border-radius: 999px; padding: 9px 16px; cursor: pointer; border: 1px solid transparent; }
+.gt-pular { background: none; color: var(--suave); border-color: var(--linha) !important; }
+.gt-pular:hover { color: var(--marinho); }
+.gt-voltar { background: #EEF2F6; color: var(--marinho); }
+.gt-prox { background: var(--azul); color: #fff; }
+.gt-prox:hover { filter: brightness(1.06); }
+@media (max-width: 480px) { .gt-balao { max-width: calc(100vw - 24px); } .gt-bts { flex-wrap: wrap; } }

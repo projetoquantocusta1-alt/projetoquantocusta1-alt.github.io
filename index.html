@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="hub.css?v=21">
+<link rel="stylesheet" href="hub.css?v=22">
 <link rel="stylesheet" href="https://quantocustaum.com/marca/tokens.css?v=1">
 <link rel="stylesheet" href="https://quantocustaum.com/marca/marca.css?v=1">
 <script type="application/ld+json">
@@ -94,33 +94,43 @@
       <div class="cartoes" id="cartoes">
         <p class="sub">Carregando…</p>
       </div>
-      <section class="pend" id="pendencias" hidden aria-label="Quem não prestou contas"></section>
     </div>
   </section>
 
-  <section class="largura" id="estados">
-    <h2 class="sec">Quanto custa o seu estado?</h2>
-    <div class="estados">
+  <section class="largura guia-linha">
+    <button type="button" class="guia-btn" data-guia><span class="emoji" aria-hidden="true">👋</span> Primeira vez aqui? Faça o tour rápido</button>
+  </section>
+
+  <details class="recolhe" id="rc-pendencias">
+    <summary><span class="rc-t">Quem não prestou contas</span></summary>
+    <section class="pend" id="pendencias" hidden aria-label="Quem não prestou contas"></section>
+  </details>
+
+  <details class="recolhe" id="rc-estados">
+    <summary><span class="rc-t">Quanto custa o seu estado?</span><span class="rc-h">mapa · custo médio por político</span></summary>
+    <section class="estados">
       <article class="painel">
         <h3>Custo médio por político federal, por estado</h3>
         <p class="sub">em <span class="ano-mapa">—</span> · deputados federais e senadores · clique no estado · mais escuro = mais caro</p>
         <div class="mapa-br" id="mapa"></div>
       </article>
       <article class="painel" id="uf-painel"><p class="sub">Escolha um estado no mapa.</p></article>
-    </div>
-  </section>
+    </section>
+  </details>
 
-  <section class="largura" id="divida-hub" hidden>
-    <h2 class="sec">Dívida das prefeituras</h2>
+  <details class="recolhe" id="divida-hub" hidden>
+    <summary><span class="rc-t">Dívida das prefeituras</span></summary>
     <div class="div-ind" id="divida-kpis"></div>
     <article class="painel">
       <h3>As mais endividadas por habitante</h3>
       <ol class="div-top" id="divida-top"></ol>
       <p class="sub" id="divida-rod"></p>
     </article>
-  </section>
+  </details>
 
-  <section class="largura destaques" id="destaques">
+  <details class="recolhe" id="rc-destaques">
+    <summary><span class="rc-t">Destaques da semana</span><span class="rc-h">maiores notas · fornecedores em comum</span></summary>
+    <section class="destaques">
     <article class="painel">
       <h3>As 5 maiores notas recentes</h3>
       <p class="sub" id="top-notas-sub">as maiores notas emitidas na última semana com dados publicados · todas as esferas</p>
@@ -131,9 +141,12 @@
       <p class="sub">mesma empresa (raiz do CNPJ) paga pela cota de deputados e senadores e por câmaras e gabinetes municipais em <span class="ano-mapa">—</span> · sem contas de luz e água, bancos, Correios, companhias aéreas e hospitais</p>
       <ol class="top-notas" id="multi"><li class="sub">Carregando…</li></ol>
     </article>
-  </section>
+    </section>
+  </details>
 
-  <section class="largura" id="dava">
+  <details class="recolhe" id="rc-dava">
+    <summary><span class="rc-t">O que dava pra fazer?</span><span class="rc-h">o custo em coisas do dia a dia</span></summary>
+    <section id="dava">
     <div class="dava">
       <div class="dava-esq">
         <p class="dava-selo">O que dava pra fazer?</p>
@@ -147,7 +160,8 @@
     <p class="dava-nota">Comparação ilustrativa. Partimos de 80% (regra provisória do projeto) do que a cota gastou com transporte, alimentação, hospedagem e divulgação do mandato — despesas legais, mas em que há margem para economia; mova o controle para usar a porcentagem que você acha justa. Não é um cálculo oficial de desperdício. O custo anual de funcionamento da UBS é uma estimativa ainda sem fonte oficial. Os custos de referência e as fontes estão nas páginas “O que dava pra fazer?” de
       <a href="https://quantocustaum.com/quanto-custa-deputados/?pag=dava">deputados</a> e
       <a href="https://quantocustaum.com/quanto-custa-senadores/#dava">senadores</a>.</p>
-  </section>
+    </section>
+  </details>
 
   <section class="largura rodape-cartoes">
     <a class="mini" href="#esferas"><b>Comparar esferas <i aria-hidden="true">→</i></b><span>Quanto custa, por ano, um deputado federal, um senador e uma câmara municipal do Ceará.</span></a>
@@ -184,6 +198,7 @@
 <script src="referencias.js?v=1"></script>
 <script src="menu.js?v=1"></script>
 <script src="hub.js?v=37"></script>
+<script src="guia.js?v=1"></script>
 <!-- contador de visitas sem cookies e sem dados pessoais (GoatCounter) -->
 <script data-goatcounter="https://quantocustaum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>/* número de visitas: selo no topo (ou no rodapé, se a página não tiver selo); some se o GoatCounter não responder */

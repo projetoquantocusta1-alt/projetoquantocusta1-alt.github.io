@@ -129,8 +129,9 @@ const PEND_ABERTO = new Set();   // grupos da lista "Quem não prestou contas" a
 function pendencias(T) {
   const P = T.pendencias, el = $("#pendencias");
   if (!el) return;
-  if (!P?.itens?.length) { el.hidden = true; return; }
-  el.hidden = false;
+  const rcP = el.closest("details.recolhe");
+  if (!P?.itens?.length) { el.hidden = true; if (rcP) rcP.hidden = true; return; }
+  el.hidden = false; if (rcP) rcP.hidden = false;
   const n = (uf) => P.itens.filter((i) => !uf || i.uf === uf).reduce((s, i) => s + i.cidades.length, 0);
   const ufs = [...new Set(P.itens.map((i) => i.uf))], NOME = { ...UF_NOME, ...(P.nomes || {}) };
   const abas = [["", "Todos"], ...ufs.map((u) => [u, NOME[u] || u])].map(([u, r]) => `<button type="button" class="aba${PEND_UF === u ? " on" : ""}" data-pend-uf="${u}">${r} (${nf(n(u))})</button>`).join("");
@@ -207,7 +208,9 @@ function cartao(id, x, T) {
 let DAVA_PCT = null;
 function dava(T) {
   const D = T.dava, R = window.REFERENCIAS;
-  if (!D || !R) { $("#dava").hidden = true; return; }
+  const rcV = $("#dava").closest("details.recolhe");
+  if (!D || !R) { $("#dava").hidden = true; if (rcV) rcV.hidden = true; return; }
+  if (rcV) rcV.hidden = false;
   const p = DAVA_PCT ?? D.percentual, exc = D.base * p;
   const n = (x) => (x >= 10 ? nf(Math.floor(x)) : x >= 1 ? nf(x, 1) : x >= 0.75 ? "quase 1" : nf(x, 1));
   $("#dava-valor").textContent = curto(exc);
@@ -381,8 +384,9 @@ async function buscar() {
 function divida(T) {
   const D = T.divida, sec = $("#divida-hub");
   if (!sec) return;
-  if (!D || !D.com_divida) { sec.hidden = true; return; }
-  sec.hidden = false;
+  const rcD = sec.closest("details.recolhe");
+  if (!D || !D.com_divida) { sec.hidden = true; if (rcD) rcD.hidden = true; return; }
+  sec.hidden = false; if (rcD) rcD.hidden = false;
   $("#divida-kpis").innerHTML = [
     [curto(D.total_dcl), "devidos pelas prefeituras", `dívida líquida somada · ${nf(D.com_divida)} cidades de ${D.estados} estado${D.estados > 1 ? "s" : ""}`],
     [nf(D.acima), D.acima === 1 ? "prefeitura acima do teto legal" : "prefeituras acima do teto legal", "devem mais de 120% da receita de um ano"],
