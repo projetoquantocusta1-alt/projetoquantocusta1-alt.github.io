@@ -63,7 +63,7 @@ Os 18 estados SICONFI: BA, PE, PB, RN, MA, PI, AL, SE (Nordeste) + GO, MT, MS (C
   bloco `CFG` no topo de `docs/uf.js`. A página única carrega `app.js` (CE) ou `../quanto-custa-municipios-<uf>/uf.js`.
   SICONFI dá só **totais por área** (sem fornecedor/gabinetes): função "Legislativa" = câmara; **liquidado**, não pago; bimestral.
 - **Dívida das prefeituras (RGF/SICONFI):** a **dívida consolidada líquida (DCL)** vem do **RGF, Anexo 2** do SICONFI
-  (`coletor/siconfi.py` → `rgf2()/ler_rgf2()`), buscada por **IBGE**, em **todos os 19 estados** (inclusive o CE, cujo
+  (`coletor/siconfi.py` → `rgf2()/ler_rgf2()`), buscada por **IBGE**, em **todos os 20 estados** (inclusive o CE, cujo
   TCE não tem dívida). Cache por ano em `dados_brutos/rgf/<ibge>.json`. `atualizar.py` grava o bloco `divida` em cada
   `m/<id>.json` (com previsão por tendência linear) e um `divida.json` (ranking, com população e dívida/habitante). UI:
   aba **"Dívida"** (ranking) + bloco na ficha. No hub, `divida_nacional()` junta tudo num painel nacional. A API já traz
@@ -138,8 +138,8 @@ nota 0 no Índice com prova, mapa "X de Y enviaram"). Os que não enviaram vão 
 
 ## 10. Estado atual (no ar)
 
-Deputados federais; senadores; prefeituras de **19 estados** (CE + 18 SICONFI, = todo o NE, CO e N); deputados
-estaduais **CE/BA/RN/MG**; **dívida das prefeituras** nos 19 estados (ficha + ranking, com filtro de ano) + painel
+Deputados federais; senadores; prefeituras de **20 estados** (CE + 19 SICONFI: todo o NE, CO, N e agora São Paulo); deputados
+estaduais **CE/BA/RN/MG**; **dívida das prefeituras** nos 20 estados (ficha + ranking, com filtro de ano) + painel
 nacional no hub; no seletor de estado há **"Todos os municípios (só a dívida)"** = ranking nacional (`docs/todos.js`,
 junta o `divida.json` dos 19); dívida pública; devedores da União; Índice de Governança (prévia). Pages ligado em todos.
 
