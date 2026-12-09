@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Fornecedores · Modo Acadêmico (não listado)</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="faixa-marca"><div class="in">
+    <a class="marca" href="https://quantocustaum.com/"><span class="logo">QC</span>Quanto Custa?</a>
+    <nav aria-label="Páginas">
+      <a href="index.html">Modo Acadêmico</a>
+      <a href="fornecedores.html" aria-current="page">Fornecedores</a>
+    </nav>
+  </div></div>
+  <header class="topo">
+    <div>
+      <p class="selo">NÃO LISTADO · fora do menu, sem senha</p>
+      <h1>Fornecedores</h1>
+      <p class="sub">Quem recebe dinheiro público, quanto, de qual esfera e em quais cidades. Com indicadores de concentração e ficha completa de cada empresa.</p>
+    </div>
+    <p class="atualizado" id="atualizado"></p>
+  </header>
+
+  <section class="filtros" aria-label="Filtros de fornecedores">
+    <label>Esfera de referência
+      <select id="f-esfera">
+        <option value="total">Todas as esferas (soma)</option>
+        <option value="dep">Câmara dos Deputados</option>
+        <option value="sen">Senado Federal</option>
+        <option value="mun">Prefeituras (SICONFI/TCE)</option>
+      </select>
+    </label>
+    <label>Valor mínimo
+      <select id="f-min">
+        <option value="0">Qualquer</option>
+        <option value="10000">R$ 10 mil+</option>
+        <option value="100000">R$ 100 mil+</option>
+        <option value="1000000">R$ 1 milhão+</option>
+        <option value="10000000">R$ 10 milhões+</option>
+      </select>
+    </label>
+    <label>Pagos por mais de uma esfera
+      <select id="f-multi">
+        <option value="nao">Todos</option>
+        <option value="sim">Só os do destaque (mais de uma esfera)</option>
+      </select>
+    </label>
+    <label>Buscar por nome ou CNPJ
+      <input type="search" id="f-busca" placeholder="Ex.: Locarflex ou 00586176" autocomplete="off">
+    </label>
+    <label>Ordenar por
+      <select id="f-ordem">
+        <option value="valor">Maior valor na esfera de referência</option>
+        <option value="dep">Câmara (maior)</option>
+        <option value="sen">Senado (maior)</option>
+        <option value="mun">Prefeituras (maior)</option>
+        <option value="cid">Número de cidades (maior)</option>
+        <option value="nome">Nome (A a Z)</option>
+      </select>
+    </label>
+    <p class="nota-filtro" id="resumo-filtro"></p>
+  </section>
+
+  <main>
+    <section class="cards" id="cards"></section>
+
+    <article class="bloco">
+      <h2>Concentração: quanto do dinheiro vai para poucas empresas?</h2>
+      <p class="legenda">Calculado sobre as empresas do filtro acima. <strong>Gini</strong> vai de 0 (todos recebem o mesmo) a 1 (uma empresa recebe tudo).
+        <strong>Participação dos maiores</strong> mostra a fatia dos 10, 100 e 1.000 primeiros. <strong>HHI</strong> (índice Herfindahl-Hirschman) soma o quadrado da fatia de cada empresa, em pontos de 0 a 10.000: abaixo de 1.500 a concentração é baixa; acima de 2.500, alta (critério de referência de órgãos de concorrência, usado aqui só como escala).</p>
+      <div class="tabela-rolagem"><table id="tab-conc"></table></div>
+      <h3 class="sub-h">Curva de Pareto (os 500 maiores)</h3>
+      <div id="grafico-pareto"></div>
+      <h3 class="sub-h">Distribuição por faixa de valor</h3>
+      <p class="legenda">Quantas empresas recebem em cada faixa de valor (escala de potência de 10) e quanto cada faixa soma.</p>
+      <div class="tabela-rolagem"><table id="tab-faixas"></table></div>
+    </article>
+
+    <article class="bloco">
+      <h2>Empresas</h2>
+      <p class="nota-filtro" id="contagem"></p>
+      <div class="acoes"><button id="csv" type="button">Baixar CSV (até 5.000 linhas)</button></div>
+      <div class="tabela-rolagem"><table id="tab-emp"></table></div>
+      <div class="acoes"><button id="mais" type="button">Mostrar mais</button></div>
+    </article>
+
+    <article class="bloco" id="ficha" hidden>
+      <h2>Ficha da empresa</h2>
+      <div id="ficha-conteudo"></div>
+    </article>
+
+    <article class="bloco texto">
+      <h2>Como ler esta página</h2>
+      <ul>
+        <li><strong>Origem:</strong> pagamentos registrados nos dados do site, do ano de 2026 até o último dado publicado. Câmara e Senado vêm dos dados abertos das casas; prefeituras, do Tesouro (SICONFI) e dos tribunais de contas.</li>
+        <li><strong>Só CNPJ de pessoa jurídica.</strong> Pessoas físicas não aparecem aqui, de propósito.</li>
+        <li><strong>Empresas com filiais</strong> aparecem uma vez por CNPJ-raiz nas contas de esfera, e cada filial tem o seu CNPJ na ficha.</li>
+        <li><strong>As cidades</strong> mostram as 5 maiores de cada empresa. O número de cidades diz quantas há ao todo.</li>
+        <li><strong>Destaque "mais de uma esfera"</strong> é o mesmo critério da página de Empresas do Modo Acadêmico: pagos por pelo menos duas esferas, sem as empresas em que isso é esperado (concessionárias, bancos, companhias aéreas, órgãos públicos).</li>
+        <li><strong>Receber de uma prefeitura, da Câmara ou do Senado não é irregularidade por si só.</strong> A página mostra quem recebe e quanto, não o motivo do pagamento. Antes de concluir, confira o contrato na própria esfera.</li>
+        <li><strong>Limites:</strong> o dado é o que foi publicado; um valor pode ter sido pago em outro ano, ou estar sem o registro de cidade. Nenhum número aqui é conferido com a Receita.</li>
+      </ul>
+    </article>
+  </main>
+
+  <script src="dados/dados.js"></script>
+  <script src="dados/fornecedores.js"></script>
+  <script src="fornecedores.js"></script>
+</body>
+</html>

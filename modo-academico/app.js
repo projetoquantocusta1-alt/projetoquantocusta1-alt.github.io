@@ -203,6 +203,7 @@
   }
 
   /* ---------- estados ---------- */
+  const TOTAL_DEP = UFS.reduce((s, u) => s + ((E.ufs[u].dep && E.ufs[u].dep.custo) || 0), 0) || 1;
   const COLS_ESTADOS = [
     { k: "uf", rot: "UF", t: (r) => r.uf, s: (r) => r.uf },
     { k: "regiao", rot: "Região", t: (r) => r.regiao, s: (r) => r.regiao },
@@ -214,6 +215,9 @@
     { k: "senC", rot: "Senadores", t: (r) => brl(r.senC), s: (r) => r.senC },
     { k: "custoPc", rot: "Federal por hab.", t: (r) => (r.pop ? brl((r.depC + r.senC) / r.pop) : "—"), s: (r) => (r.pop ? (r.depC + r.senC) / r.pop : null) },
     { k: "nota", rot: "Nota média transp.", t: (r) => num(r.nota, 1), s: (r) => r.nota },
+    { k: "parteDep", rot: "Parte da Câmara (nacional)", t: (r) => pct(r.depC / TOTAL_DEP, 2), s: (r) => r.depC / TOTAL_DEP },
+    { k: "munMedio", rot: "Prefeituras por município com dados", t: (r) => (r.nCom ? brl(r.munC / r.nCom) : "—"), s: (r) => (r.nCom ? r.munC / r.nCom : null) },
+    { k: "depPorDep", rot: "Câmara por deputado", t: (r) => (r.nDep ? brl(r.depC / r.nDep) : "—"), s: (r) => (r.nDep ? r.depC / r.nDep : null) },
   ];
   function ordenar(rows, col, dir) {
     return rows.slice().sort((a, b) => {
@@ -394,6 +398,19 @@
     munTabela();
   }
 
+  // Decomposição da nota: critérios e pesos oficiais do Índice (indice.pesos.municipios)
+  function detalheNota(m) {
+    const pesos = (D.indice && D.indice.pesos && D.indice.pesos.municipios) || [];
+    if (!pesos.length) return "";
+    const soma = (m.pts || []).reduce((s, v) => s + (v || 0), 0);
+    const linhas = pesos.map((p, i) => {
+      const pts = (m.pts && m.pts[i]) || 0;
+      return `<tr><td class="texto-longo">${esc(p[1])}</td><td>${num(p[2])}</td><td>${num(pts, 1)}</td><td>${pct(p[2] ? pts / p[2] : 0, 0)}</td><td class="texto-longo">${esc(p[3])}</td></tr>`;
+    }).join("");
+    return `<div class="tabela-rolagem"><table><thead><tr><th>Critério</th><th>Peso</th><th>Pontos</th><th>Atingido</th><th>O que mede</th></tr></thead>
+      <tbody>${linhas}<tr><td><strong>Nota</strong></td><td>${num(pesos.reduce((s, p) => s + p[2], 0))}</td><td><strong>${num(soma, 1)}</strong></td><td></td><td class="texto-longo">Soma dos pontos dos critérios.</td></tr></tbody></table></div>`;
+  }
+
   let munFiltrados = [];
   function munTabela(resetar) {
     if (resetar) estado.munMostrados = 100;
@@ -408,7 +425,7 @@
     const corpo = visiveis.map((m, i) => `
       <tr class="clicavel" data-i="${i}"><td class="texto-longo">${esc(m.nome)}</td><td>${m.uf}</td><td>${num(m.nota)}</td>
       <td><span class="tag ${m.faixa}">${esc(m.faixa)}</span></td></tr>
-      <tr class="prova-linha" id="prova-${i}" hidden><td colspan="4">${(m.provas || []).map(([f, t]) => `<div class="prova"><span class="tag ${f}">${f}</span> ${esc(t)}</div>`).join("") || "<span class='vazio'>Sem provas registradas.</span>"}</td></tr>`).join("");
+      <tr class="prova-linha" id="prova-${i}" hidden><td colspan="4">${detalheNota(m)}${(m.provas || []).map(([f, t]) => `<div class="prova"><span class="tag ${f}">${f}</span> ${esc(t)}</div>`).join("") || "<span class='vazio'>Sem provas registradas.</span>"}</td></tr>`).join("");
     document.getElementById("tab-mun").innerHTML = `<thead><tr><th class="nao-ordena">Cidade</th><th class="nao-ordena">UF</th><th class="nao-ordena">Nota</th><th class="nao-ordena">Faixa</th></tr></thead><tbody>${corpo || "<tr><td colspan='4' class='vazio'>Nenhuma cidade encontrada.</td></tr>"}</tbody>`;
     document.getElementById("tr-mais").hidden = munFiltrados.length <= estado.munMostrados;
   }
@@ -489,6 +506,10 @@
       if (p) p.hidden = !p.hidden;
     });
 
+    // Links vindos de fornecedores.html: ?busca=NOME#transparencia
+    const params = new URLSearchParams(location.search);
+    if (params.get("busca")) document.getElementById("tr-busca").value = params.get("busca");
+    if (location.hash === "#transparencia") ativarAba("transparencia");
     render();
   }
 
