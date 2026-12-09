@@ -312,6 +312,9 @@
       if (navigator.clipboard) navigator.clipboard.writeText(r.c);
       document.getElementById("copiar").textContent = "Copiado";
     });
+    // Seção "quem pagou esta empresa" (pagamentos.js), com os pagamentos nota a nota
+    document.getElementById("ficha-conteudo").insertAdjacentHTML("beforeend", '<div id="pag-ficha"></div>');
+    document.dispatchEvent(new CustomEvent("forn:ficha", { detail: { empresa: r } }));
     box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -327,6 +330,7 @@
     pareto(ind);
     faixas(ind);
     tabela();
+    document.dispatchEvent(new CustomEvent("forn:lista", { detail: { lista: S.lista } }));
   }
 
   function csv() {

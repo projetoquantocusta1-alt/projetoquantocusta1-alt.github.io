@@ -92,6 +92,32 @@
       <div id="ficha-conteudo"></div>
     </article>
 
+    <article class="bloco" id="quem-paga">
+      <h2>Quem paga estas empresas (cota parlamentar, 2026)</h2>
+      <p class="legenda">Deputados que pagaram empresas da lista atual pela cota parlamentar, nota a nota. Esta seção acompanha os filtros da página. Para uma empresa só, abra a ficha dela.</p>
+      <p class="resultado" id="quem-resumo"></p>
+      <div id="quem-mes"></div>
+      <div class="controles">
+        <label>Buscar deputado(a), partido ou UF
+          <input type="search" id="quem-busca" placeholder="Ex.: nome, PT, CE" autocomplete="off">
+        </label>
+        <label>Ordenar por
+          <select id="quem-ordem">
+            <option value="total">Total pago (maior)</option>
+            <option value="notas">Número de notas (maior)</option>
+            <option value="nome">Nome (A a Z)</option>
+          </select>
+        </label>
+      </div>
+      <p class="nota-filtro" id="quem-contagem"></p>
+      <div class="acoes"><button id="quem-csv" type="button">Baixar CSV</button></div>
+      <div class="tabela-rolagem"><table id="quem-tab">
+        <thead><tr><th>Deputado(a)</th><th>Partido</th><th>UF</th><th>Total pago</th><th>Parte do total</th><th>Notas</th><th>Empresas</th><th>Média por nota</th><th>Empresa mais paga</th><th>Período</th></tr></thead>
+        <tbody></tbody></table></div>
+      <div class="acoes"><button id="quem-mais" type="button" hidden>Mostrar mais</button></div>
+      <p class="legenda">Cota parlamentar paga despesas do exercício do mandato, conforme as regras da Câmara (divulgação, combustível, aluguel de veículos, escritório de apoio e outras). Receber pagamentos de uma empresa não indica irregularidade por si só. A página mostra o que foi registrado, não o motivo de cada nota.</p>
+    </article>
+
     <article class="bloco texto">
       <h2>Como ler esta página</h2>
       <ul>
@@ -108,6 +134,8 @@
 
   <script src="dados/dados.js"></script>
   <script src="dados/fornecedores.js"></script>
+  <script src="dados/pagamentos_2026.js"></script>
+  <script src="pagamentos.js"></script>
   <script src="fornecedores.js"></script>
 </body>
 </html>
