@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Modo Acadêmico · Quanto Custa? (privado)</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <p class="selo">NÃO LISTADO · fora do menu, sem senha</p>
+      <h1>Modo Acadêmico</h1>
+      <p class="sub">Análise dos dados do Quanto Custa? com filtros, relações e limitações explicadas.</p>
+    </div>
+    <p class="atualizado" id="atualizado"></p>
+  </header>
+
+  <nav class="abas" role="tablist" aria-label="Seções">
+    <button role="tab" class="aba ativa" data-aba="visao">Visão geral</button>
+    <button role="tab" class="aba" data-aba="estados">Estados e correlações</button>
+    <button role="tab" class="aba" data-aba="relacoes">Empresas e conexões</button>
+    <button role="tab" class="aba" data-aba="historico">Série histórica</button>
+    <button role="tab" class="aba" data-aba="transparencia">Transparência</button>
+    <button role="tab" class="aba" data-aba="metodo">Metodologia</button>
+  </nav>
+
+  <section class="filtros" aria-label="Filtros globais">
+    <label>Região
+      <select id="f-regiao"></select>
+    </label>
+    <label>Estado
+      <select id="f-uf"></select>
+    </label>
+    <label>População mínima
+      <select id="f-pop">
+        <option value="0">Qualquer</option>
+        <option value="50000">50 mil+</option>
+        <option value="100000">100 mil+</option>
+        <option value="500000">500 mil+</option>
+      </select>
+    </label>
+    <label title="Custo por habitante só entra quando esta parte dos municípios tem dados">Cobertura mínima para custo por habitante
+      <select id="f-cob">
+        <option value="0">Sem exigir</option>
+        <option value="0.8" selected>80% (recomendado)</option>
+        <option value="0.95">95%</option>
+      </select>
+    </label>
+    <p class="nota-filtro" id="resumo-filtro"></p>
+  </section>
+
+  <main>
+    <!-- VISÃO GERAL -->
+    <section class="painel ativo" id="visao">
+      <div class="cards" id="cards"></div>
+      <article class="bloco">
+        <h2>Custo municipal por habitante (os 15 maiores)</h2>
+        <p class="legenda">Soma do que as prefeituras com dados gastaram no ano, dividida pela população do estado. Só estados com cobertura mínima escolhida no filtro.</p>
+        <div id="grafico-ranking"></div>
+      </article>
+      <article class="bloco">
+        <h2>Totais oficiais do hub (sem filtro)</h2>
+        <div id="totais-oficiais" class="tabela-simples"></div>
+      </article>
+    </section>
+
+    <!-- ESTADOS E CORRELAÇÕES -->
+    <section class="painel" id="estados">
+      <article class="bloco">
+        <h2>Tabela por estado</h2>
+        <p class="legenda">Clique no cabeçalho para ordenar. Valores de 2026, até o último dado publicado.</p>
+        <div class="acoes"><button id="csv-estados" type="button">Baixar CSV</button></div>
+        <div class="tabela-rolagem"><table id="tab-estados"></table></div>
+      </article>
+
+      <article class="bloco">
+        <h2>Relação entre duas variáveis</h2>
+        <div class="controles">
+          <label>Eixo X
+            <select id="eixo-x"></select>
+          </label>
+          <label>Eixo Y
+            <select id="eixo-y"></select>
+          </label>
+        </div>
+        <div id="grafico-dispersao"></div>
+        <p class="resultado" id="resultado-dispersao"></p>
+      </article>
+
+      <article class="bloco">
+        <h2>Matriz de correlação de Spearman</h2>
+        <p class="legenda">Mede se duas variáveis andam juntas, sem exigir relação em linha reta. Vai de −1 a +1. Correlação não é causa: mostra associação, nunca explica o motivo.</p>
+        <div class="tabela-rolagem"><table id="matriz"></table></div>
+      </article>
+    </section>
+
+    <!-- EMPRESAS E CONEXÕES -->
+    <section class="painel" id="relacoes">
+      <article class="bloco">
+        <h2>Empresas pagas por mais de uma esfera</h2>
+        <p class="legenda">Empresas que receberam, em 2026, de pelo menos duas destas esferas: deputados federais, senadores e prefeituras. Receber de mais de uma esfera não é irregularidade por si só; a lista mostra quem recebe, não o motivo.</p>
+        <div class="controles">
+          <label>Valor mínimo
+            <select id="rel-min">
+              <option value="0">Qualquer</option>
+              <option value="1000000">R$ 1 milhão+</option>
+              <option value="5000000">R$ 5 milhões+</option>
+            </select>
+          </label>
+        </div>
+        <div id="grafico-divisao"></div>
+        <div class="tabela-rolagem"><table id="tab-multi"></table></div>
+      </article>
+
+      <article class="bloco">
+        <h2>Maiores fornecedores das esferas</h2>
+        <p class="legenda">Os 600 maiores pagamentos registrados nos dados do site. Pesquise pelo nome ou pelo CNPJ.</p>
+        <input type="search" id="busca-emp" placeholder="Nome ou CNPJ" aria-label="Buscar fornecedor">
+        <p class="nota-filtro" id="contagem-emp"></p>
+        <div class="tabela-rolagem"><table id="tab-emp"></table></div>
+      </article>
+    </section>
+
+    <!-- SÉRIE HISTÓRICA -->
+    <section class="painel" id="historico">
+      <article class="bloco">
+        <h2>Gasto anual com a Câmara e o Senado</h2>
+        <div class="controles">
+          <label>Esfera
+            <select id="hist-esfera">
+              <option value="deputados">Deputados federais</option>
+              <option value="senadores">Senadores</option>
+            </select>
+          </label>
+        </div>
+        <p class="legenda">Valores corrigidos pelo IPCA. Ano em andamento aparece vazado: ainda não está completo, e por isso não se compara com anos inteiros.</p>
+        <div id="grafico-historico"></div>
+        <p class="resultado" id="resultado-historico"></p>
+        <div class="tabela-rolagem"><table id="tab-historico"></table></div>
+      </article>
+    </section>
+
+    <!-- TRANSPARÊNCIA -->
+    <section class="painel" id="transparencia">
+      <article class="bloco">
+        <h2>Faixa de transparência por estado</h2>
+        <p class="legenda">Nota de 0 a 100 dada a cada prefeitura pelo Índice (entrega no prazo, números que fecham, anos anteriores entregues). Faixas: boa, regular, ruim.</p>
+        <div id="grafico-transp"></div>
+      </article>
+      <article class="bloco">
+        <h2>Municípios</h2>
+        <div class="controles">
+          <label>Faixa
+            <select id="tr-faixa">
+              <option value="">Todas</option>
+              <option value="boa">Boa</option>
+              <option value="regular">Regular</option>
+              <option value="ruim">Ruim</option>
+            </select>
+          </label>
+          <label>Buscar cidade
+            <input type="search" id="tr-busca" placeholder="Nome da cidade">
+          </label>
+        </div>
+        <p class="nota-filtro" id="contagem-mun"></p>
+        <div class="tabela-rolagem"><table id="tab-mun"></table></div>
+        <div class="acoes"><button id="tr-mais" type="button">Mostrar mais</button></div>
+      </article>
+    </section>
+
+    <!-- METODOLOGIA -->
+    <section class="painel" id="metodo">
+      <article class="bloco texto">
+        <h2>Como ler esta página</h2>
+        <ul>
+          <li><strong>Fonte:</strong> os dados são a foto publicada no site (quantocustaum.com) no dia da última atualização. Cada número tem sua fonte no próprio site: Câmara, Senado, Tesouro (SICONFI) e o Índice.</li>
+          <li><strong>Correção pela inflação:</strong> as séries anuais estão em valores corrigidos pelo IPCA, como no site. Compare anos com a mesma base.</li>
+          <li><strong>2026 é parcial:</strong> o ano ainda não terminou. Os totais de 2026 crescem até dezembro; não comparar com anos completos sem ajustar.</li>
+          <li><strong>Cobertura municipal:</strong> nem todas as prefeituras entregaram os dados. Custo municipal soma só as que entregaram; por isso o custo por habitante só entra quando a cobertura passa do mínimo escolhido no filtro.</li>
+          <li><strong>Correlação não é causa.</strong> Uma relação entre duas variáveis mostra que elas andam juntas nos dados. Não diz qual causa a outra, nem que há irregularidade.</li>
+          <li><strong>Gasto alto não é acusação.</strong> Número grande pode ter explicação (tamanho da população, número de cadeiras, contratos de um ano). Olhe a fonte antes de concluir.</li>
+          <li><strong>Sem lado partidário:</strong> a página não compara partidos e não pontua pessoas.</li>
+          <li><strong>CPF:</strong> nenhum CPF aparece aqui. CNPJ é de pessoa jurídica e aparece como no site.</li>
+        </ul>
+        <h2>Limites dos dados</h2>
+        <ul>
+          <li>Os totais por estado somam só os municípios com dados naquele ano; estados com baixa cobertura ficam subestimados.</li>
+          <li>O Índice de transparência mede facilidade de acesso e entrega, não corrupção nem qualidade do gasto.</li>
+          <li>As empresas da aba de conexões vêm de pagamentos registrados nos dados do site; podem existir pagamentos fora dos dados.</li>
+          <li>Variáveis que medem o mesmo fenômeno (por exemplo, população e custo total) geram correlação alta por construção. Olhe o que cada eixo significa antes de tirar conclusões.</li>
+        </ul>
+        <h2>Atualização</h2>
+        <p>Rode <code>python3 atualizar.py</code> numa pasta com Python instalado. O comando baixa os dados do site e regrava <code>dados/dados.js</code>. Sem isso, a página usa a foto da última vez em que o comando foi rodado.</p>
+      </article>
+    </section>
+  </main>
+
+  <script src="dados/dados.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
