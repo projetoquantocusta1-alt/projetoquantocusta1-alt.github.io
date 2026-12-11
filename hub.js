@@ -31,6 +31,26 @@ const ESF = {
 const UF_NOME = { CE: "Ceará", BA: "Bahia", PE: "Pernambuco", PB: "Paraíba", RN: "Rio Grande do Norte", MA: "Maranhão", PI: "Piauí", AL: "Alagoas", SE: "Sergipe", GO: "Goiás", MT: "Mato Grosso", MS: "Mato Grosso do Sul", AC: "Acre", AM: "Amazonas", AP: "Amapá", PA: "Pará", RO: "Rondônia", RR: "Roraima", TO: "Tocantins" };
 const UF_DO = { CE: "do Ceará", BA: "da Bahia", PE: "de Pernambuco", PB: "da Paraíba", RN: "do Rio Grande do Norte", MA: "do Maranhão", PI: "do Piauí", AL: "de Alagoas", SE: "de Sergipe", GO: "de Goiás", MT: "de Mato Grosso", MS: "de Mato Grosso do Sul", AC: "do Acre", AM: "do Amazonas", AP: "do Amapá", PA: "do Pará", RO: "de Rondônia", RR: "de Roraima", TO: "do Tocantins" };
 const UF_EM = { CE: "no Ceará", BA: "na Bahia", PE: "em Pernambuco", PB: "na Paraíba", RN: "no Rio Grande do Norte", MA: "no Maranhão", PI: "no Piauí", AL: "em Alagoas", SE: "em Sergipe", GO: "em Goiás", MT: "em Mato Grosso", MS: "em Mato Grosso do Sul", AC: "no Acre", AM: "no Amazonas", AP: "no Amapá", PA: "no Pará", RO: "em Rondônia", RR: "em Roraima", TO: "no Tocantins" };
+// completa os nomes de estados que podem entrar (SICONFI) mas ainda não estavam nos mapas acima
+Object.assign(UF_NOME, { SP: "São Paulo", RJ: "Rio de Janeiro", ES: "Espírito Santo", MG: "Minas Gerais", PR: "Paraná", RS: "Rio Grande do Sul", SC: "Santa Catarina", DF: "Distrito Federal" });
+Object.assign(UF_DO, { SP: "de São Paulo", RJ: "do Rio de Janeiro", ES: "do Espírito Santo", MG: "de Minas Gerais", PR: "do Paraná", RS: "do Rio Grande do Sul", SC: "de Santa Catarina", DF: "do Distrito Federal" });
+Object.assign(UF_EM, { SP: "em São Paulo", RJ: "no Rio de Janeiro", ES: "no Espírito Santo", MG: "em Minas Gerais", PR: "no Paraná", RS: "no Rio Grande do Sul", SC: "em Santa Catarina", DF: "no Distrito Federal" });
+// região de cada estado e quantos estados com municípios cada região tem (o DF não tem municípios)
+const UF_REGIAO = { AC: "Norte", AM: "Norte", AP: "Norte", PA: "Norte", RO: "Norte", RR: "Norte", TO: "Norte", AL: "Nordeste", BA: "Nordeste", CE: "Nordeste", MA: "Nordeste", PB: "Nordeste", PE: "Nordeste", PI: "Nordeste", RN: "Nordeste", SE: "Nordeste", DF: "Centro-Oeste", GO: "Centro-Oeste", MT: "Centro-Oeste", MS: "Centro-Oeste", ES: "Sudeste", MG: "Sudeste", RJ: "Sudeste", SP: "Sudeste", PR: "Sul", RS: "Sul", SC: "Sul" };
+const REGIAO_MUN_TOTAL = { "Nordeste": 9, "Norte": 7, "Centro-Oeste": 3, "Sudeste": 4, "Sul": 3 };
+const ORDEM_REGIAO = ["Nordeste", "Norte", "Centro-Oeste", "Sudeste", "Sul"];
+// resumo das regiões cobertas, ex.: "Nordeste e Norte completos; parte do Sudeste (São Paulo, Rio de Janeiro) e do Sul (Santa Catarina)"
+function resumoRegioes(ufs) {
+  const por = {};
+  ufs.forEach((u) => { const r = UF_REGIAO[u]; if (r) (por[r] = por[r] || []).push(u); });
+  const completos = [], parciais = [];
+  ORDEM_REGIAO.forEach((r) => { const l = por[r]; if (!l) return;
+    if (l.length >= (REGIAO_MUN_TOTAL[r] || 99)) completos.push(r);
+    else parciais.push(`do ${r} (${eLista(l.map((u) => UF_NOME[u] || u))})`); });
+  const c = completos.length ? `${eLista(completos)} ${completos.length > 1 ? "completos" : "completo"}` : "";
+  const p = parciais.length ? `parte ${eLista(parciais)}` : "";
+  return [c, p].filter(Boolean).join("; ");
+}
 const eLista = (l) => (l.length > 1 ? l.slice(0, -1).join(", ") + " e " + l[l.length - 1] : l[0] || "");
 // esferas municipais pelo SICONFI presentes nos totais (municipios_ba, municipios_pe...)
 const sicEsferas = (T) => Object.keys(T.esferas || {}).filter((k) => k.startsWith("municipios_")).map((k) => T.esferas[k]);
@@ -75,8 +95,8 @@ function contador(T) {
     $("#cont-mun-nota").textContent = `No Ceará, os gabinetes do prefeito e do vice ficam de fora desta conta: gastaram ${curto(hoje(mun.gabinetes_registrado_ano))} em ${T.ano}, mas aí dentro entram coisas como comunicação, cerimonial e outros programas.` +
       (mun.pago_ano && mun.registrado_ano > mun.pago_ano ? ` O contador sobe no ritmo do que já saiu de fato dos cofres (${curto(hoje(mun.pago_ano))}), e não do que foi só reservado no orçamento (${curto(hoje(mun.registrado_ano))}): a folha e os contratos são reservados de uma vez no começo do ano e pagos aos poucos.` : "") +
       (mun.cobertura < mun.total_municipios ? ` Ainda em coleta: ${mun.cobertura} de ${mun.total_municipios} cidades com dados de ${T.ano}.` : "") +
-      (sics.length ? ` ${eLista(sics.map((b) => `${UF_NOME[b.uf] || b.uf} (${nf(b.cobertura)} de ${nf(b.total_municipios)} cidades)`))}: os dados vêm do Tesouro Nacional, atualizados a cada dois meses. Aqui o contador sobe no ritmo do que já foi entregue e conferido (o Tesouro não informa o que foi efetivamente pago) e não inclui os gabinetes.` : "");
-    if (sics.length) $("#cont-mun-rot").innerHTML = `E com as <b>câmaras municipais ${eLista([UF_DO.CE, ...sics.map((b) => UF_DO[b.uf] || b.uf)])}</b> (${nf(mun.total_municipios + sics.reduce((s, b) => s + b.total_municipios, 0))} cidades) em <span class="ano">${T.ano}</span>`;
+      (sics.length ? ` Ao todo são ${nf(1 + sics.length)} estados — o Ceará pelo Tribunal de Contas e os demais pelo Tesouro Nacional —, cobrindo ${resumoRegioes(["CE", ...sics.map((b) => b.uf)])}. Os dados do Tesouro são atualizados a cada dois meses; aqui o contador sobe no ritmo do que já foi entregue e conferido (o Tesouro não informa o que foi efetivamente pago) e não inclui os gabinetes.` : "");
+    if (sics.length) $("#cont-mun-rot").innerHTML = `E com as <b>câmaras municipais de ${nf(1 + sics.length)} estados</b> (${nf(mun.total_municipios + sics.reduce((s, b) => s + b.total_municipios, 0))} cidades) em <span class="ano">${T.ano}</span>`;
   }
   const el = $("#contador");
   const ext = $("#contador-ext");
@@ -392,10 +412,7 @@ function divida(T) {
     [nf(D.acima), D.acima === 1 ? "prefeitura acima do teto legal" : "prefeituras acima do teto legal", "devem mais de 120% da receita de um ano"],
     [nf(D.em_alerta), "em alerta", "perto do teto (108% da receita ou mais)"],
   ].map(([v, r, o]) => `<div class="d-ind"><b class="num">${v}</b><span class="d-r">${esc(r)}</span><span class="d-o">${esc(o)}</span></div>`).join("");
-  const link = (c) => c.uf === "CE" ? `${SITES.mun}#municipio/${c.code}` : `${SITES.mun}?uf=${(c.uf || "").toLowerCase()}#municipio/${c.code}`;
-  $("#divida-top").innerHTML = (D.top_por_hab || []).map((c, i) =>
-    `<li><span class="pos">${i + 1}</span><a href="${link(c)}">${esc(semCaixaAlta(c.nome))}</a> <span class="uf">${esc(c.uf)}</span><span class="d-val"><b>${brl(c.por_hab)}</b> por habitante${c.acima ? ' · <span class="d-acima">acima do teto</span>' : ""}</span></li>`).join("");
-  $("#divida-rod").innerHTML = `Dívida consolidada líquida (o que a prefeitura deve a longo prazo, menos o dinheiro em caixa), do <b>RGF</b> entregue ao Tesouro Nacional (SICONFI). Os estados entram à medida que o robô coleta. Veja cada cidade na aba <b>Dívida</b> de <a href="${SITES.mun}">Prefeituras e câmaras</a>.`;
+  $("#divida-rod").innerHTML = `Dívida consolidada líquida (o que a prefeitura deve a longo prazo, menos o dinheiro em caixa), do <b>RGF</b> entregue ao Tesouro Nacional (SICONFI). Os estados entram à medida que o robô coleta. <a class="saiba-mais" href="${SITES.mun}#divida">Ver a dívida de cada prefeitura, o ranking e os limites legais →</a>`;
 }
 
 async function iniciar() {

@@ -306,6 +306,8 @@ dialog.empresa::backdrop { background: rgba(20,40,63,.55); }
 .div-top li { display: flex; align-items: baseline; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--linha); flex-wrap: wrap; }
 .div-top .pos { font-weight: 800; color: var(--suave); min-width: 1.5em; text-align: right; }
 .div-top a { font-weight: 700; color: var(--azul-esc); text-decoration: none; }
+.saiba-mais { display: inline-block; margin-top: 6px; font-weight: 700; color: var(--azul); text-decoration: none; }
+.saiba-mais:hover { text-decoration: underline; }
 .div-top a:hover { text-decoration: underline; }
 .div-top .uf { font-size: .78em; color: var(--suave); font-weight: 700; }
 .div-top .d-val { margin-left: auto; font-variant-numeric: tabular-nums; }
