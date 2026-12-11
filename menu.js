@@ -13,7 +13,7 @@
         <button class="sub-bot" type="button" aria-haspopup="true" aria-expanded="false">Políticos <span aria-hidden="true">▾</span></button>
         <div class="sub-lista">
           <a href="${R}quanto-custa-deputados/">Deputados federais<small>513 deputados · Câmara dos Deputados</small></a>
-          <a href="${R}quanto-custa-deputados-estaduais/">Deputados estaduais<small>por enquanto, Ceará, Bahia e Rio Grande do Norte</small></a>
+          <a href="${R}quanto-custa-deputados-estaduais/">Deputados estaduais<small>Ceará, Bahia, Rio Grande do Norte, Minas Gerais e Santa Catarina</small></a>
           <a href="${R}quanto-custa-senadores/">Senadores<small>81 senadores · Senado Federal</small></a>
           <a href="${R}quanto-custa-municipios/">Prefeitos e vereadores<small>prefeituras e câmaras do Nordeste</small></a>
         </div>
