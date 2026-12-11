@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparar esferas — Quanto Custa</title>
+<link rel="icon" href="https://quantocustaum.com/marca/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Quanto custa, por ano, um deputado federal, um senador e uma câmara municipal — lado a lado, com valores oficiais corrigidos pela inflação.">
+<meta property="og:title" content="Comparar esferas — Quanto Custa">
+<meta property="og:description" content="Quanto custa, por ano, um deputado federal, um senador e uma câmara municipal — lado a lado, com valores corrigidos pela inflação.">
+<meta property="og:image" content="https://quantocustaum.com/og.png">
+<meta property="og:url" content="https://quantocustaum.com/esferas/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="Quanto Custa">
+<link rel="canonical" href="https://quantocustaum.com/esferas/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../hub.css?v=23">
+<link rel="stylesheet" href="https://quantocustaum.com/marca/tokens.css?v=1">
+<link rel="stylesheet" href="https://quantocustaum.com/marca/marca.css?v=1">
+<style>
+  .esf-intro { max-width: 720px; margin: 0 auto 26px; color: var(--suave); text-align: center; }
+  .esf-cartoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 0 0 34px; }
+  @media (max-width: 760px) { .esf-cartoes { grid-template-columns: 1fr; } }
+  .esf-barras { max-width: 760px; margin: 0 auto 30px; display: grid; gap: 14px; }
+  .esf-bar-rot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; font-weight: 700; }
+  .esf-bar-rot .num { color: var(--tinta); }
+  .esf-bar-trilho { height: 16px; background: var(--cinza); border-radius: 999px; overflow: hidden; }
+  .esf-bar-fill { height: 100%; border-radius: 999px; background: var(--c, var(--azul)); }
+  .esf-nota { max-width: 720px; margin: 0 auto; color: var(--suave); font-size: 14px; }
+  .esf-volta { text-align: center; margin: 26px 0 6px; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <a class="marca" href="https://quantocustaum.com/"><img class="marca-logo" src="https://quantocustaum.com/marca/logo-horizontal-negativo.svg" alt="Quanto Custa?" width="164" height="30"></a>
+    <button class="hamb" id="hamb" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <nav id="menu">
+      <a href="https://quantocustaum.com/">Início</a>
+      <div class="sub-menu" id="sub-pol">
+        <button class="sub-bot" type="button" aria-haspopup="true" aria-expanded="false">Políticos <span aria-hidden="true">▾</span></button>
+        <div class="sub-lista">
+          <a href="https://quantocustaum.com/quanto-custa-deputados/">Deputados federais<small>513 deputados · Câmara dos Deputados</small></a>
+          <a href="https://quantocustaum.com/quanto-custa-deputados-estaduais/">Deputados estaduais<small>por enquanto, Ceará, Bahia e Rio Grande do Norte</small></a>
+          <a href="https://quantocustaum.com/quanto-custa-senadores/">Senadores<small>81 senadores · Senado Federal</small></a>
+          <a href="https://quantocustaum.com/quanto-custa-municipios/">Prefeitos e vereadores<small>prefeituras e câmaras de 22 estados</small></a>
+        </div>
+      </div>
+      <div class="sub-menu" id="sub-div">
+        <button class="sub-bot" type="button" aria-haspopup="true" aria-expanded="false">Dívidas <span aria-hidden="true">▾</span></button>
+        <div class="sub-lista">
+          <a href="https://quantocustaum.com/quanto-custa-divida/">Dívida pública<small>o que o governo deve · juros, vencimentos, bancos</small></a>
+          <a href="https://quantocustaum.com/quanto-custa-devedores/">Devedores da União<small>quem deve ao governo · Dívida Ativa (PGFN)</small></a>
+        </div>
+      </div>
+      <a href="https://quantocustaum.com/indice/" title="Índice de Transparência e Governança Pública">Índice de Governança</a>
+      <a href="https://quantocustaum.com/quanto-custa-municipios/fornecedores.html" title="Quem recebe das prefeituras (Ceará e São Paulo)">Fornecedores</a>
+      <a href="https://quantocustaum.com/esferas/" aria-current="page">Comparar esferas</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Comparar esferas</h1>
+    <p class="esf-intro">Quanto custa, por ano, uma unidade de cada esfera: um deputado federal, um senador e uma câmara municipal do Ceará. Valores oficiais, já corrigidos pela inflação, para dar para comparar de verdade.</p>
+  </section>
+
+  <section class="largura">
+    <div class="esf-cartoes" id="esf-cartoes"><p class="sub">Carregando…</p></div>
+    <div class="esf-barras" id="esf-barras"></div>
+    <p class="esf-nota" id="esf-nota"></p>
+    <p class="esf-volta"><a class="saiba-mais" href="https://quantocustaum.com/">← Voltar para a página inicial</a></p>
+  </section>
+</main>
+
+<footer class="rodape">Quanto Custa · projeto independente, sem vínculo com nenhum órgão público · dados públicos · <a href="https://quantocustaum.com/sobre/">Sobre</a> · <a href="https://quantocustaum.com/privacidade/">Privacidade</a> · <a href="https://github.com/projetoquantocusta1-alt/projetoquantocusta1-alt.github.io/issues">Pedir correção</a> · <a href="https://github.com/projetoquantocusta1-alt/projetoquantocusta1-alt.github.io">Código aberto</a></footer>
+
+<script src="../menu.js?v=1"></script>
+<script>
+/* Página autossuficiente: lê os mesmos totais do hub e compara uma unidade de cada esfera. */
+(function () {
+  const nf = (v, d = 0) => (v || 0).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const brl = (v, d = 0) => "R$ " + nf(v, d);
+  const curto = (v) => { const a = Math.abs(v || 0);
+    if (a >= 1e12) return "R$ " + nf(v / 1e12, 2) + (a < 2e12 ? " trilhão" : " trilhões");
+    if (a >= 1e9) return "R$ " + nf(v / 1e9, 2) + (a < 2e9 ? " bilhão" : " bilhões");
+    if (a >= 1e6) return "R$ " + nf(v / 1e6, a >= 1e8 ? 0 : 1) + (a < 2e6 ? " milhão" : " milhões");
+    if (a >= 1e3) return "R$ " + nf(v / 1e3, 0) + " mil";
+    return brl(v, 2); };
+
+  fetch("../dados/totais_hub.json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw 0; return r.json(); }).then((T) => {
+    const e = T.esferas || {}, d = e.deputados, s = e.senadores, m = e.municipios;
+    const itens = [];
+    if (d && d.por_cadeira) itens.push({ cor: "var(--dep)", k: "Legislativo federal", nome: "Deputado federal", valor: d.por_cadeira.valor, ano: d.por_cadeira.ano,
+      desc: "Salário, ajudas de custo, auxílio-moradia, cota parlamentar e verba de gabinete.", url: "https://quantocustaum.com/quanto-custa-deputados/", ir: "Ver os deputados" });
+    if (s && s.por_cadeira) itens.push({ cor: "var(--sen)", k: "Legislativo federal", nome: "Senador", valor: s.por_cadeira.valor, ano: s.por_cadeira.ano,
+      desc: "Salário e cota parlamentar. Ainda sem a equipe do gabinete (o Senado não publica esse valor).", url: "https://quantocustaum.com/quanto-custa-senadores/", ir: "Ver os senadores" });
+    if (m && m.por_vereador && m.vereadores && m.total_municipios) { const cam = (m.por_vereador.valor * m.vereadores) / m.total_municipios;
+      itens.push({ cor: "var(--mun)", k: "Legislativo municipal", nome: "Câmara municipal do Ceará", valor: cam, ano: m.por_vereador.ano,
+        desc: "A câmara inteira: salário dos vereadores, servidores e despesas da casa. Por vereador: " + curto(m.por_vereador.valor) + "/ano.", url: "https://quantocustaum.com/quanto-custa-municipios/", ir: "Ver as cidades", media: true }); }
+
+    if (!itens.length) { document.getElementById("esf-cartoes").innerHTML = '<p class="sub">Os totais ainda estão sendo preparados pelo robô. Volte em alguns minutos.</p>'; return; }
+
+    document.getElementById("esf-cartoes").innerHTML = itens.map((it) => `<article class="cartao" style="--c:${it.cor}">
+      <div class="k"><span>${it.k}</span></div>
+      <h3>${it.nome}</h3>
+      <div class="valor"><b class="num">${curto(it.valor)}</b><span>por ano${it.media ? ", em média" : ""} (${it.ano})</span></div>
+      <p class="quem">${it.desc}</p>
+      <a class="ir" href="${it.url}"><span>${it.ir}</span><span aria-hidden="true">→</span></a>
+    </article>`).join("");
+
+    const max = Math.max.apply(null, itens.map((it) => it.valor)) || 1;
+    document.getElementById("esf-barras").innerHTML = itens.map((it) => `<div>
+      <div class="esf-bar-rot"><span>${it.nome}</span><span class="num">${curto(it.valor)}/ano</span></div>
+      <div class="esf-bar-trilho"><div class="esf-bar-fill" style="width:${Math.max(4, Math.round(it.valor / max * 100))}%;--c:${it.cor}"></div></div>
+    </div>`).join("");
+
+    document.getElementById("esf-nota").innerHTML = "Valores por unidade, corrigidos pela inflação (IPCA). O custo do deputado e do senador é por cadeira; o da câmara municipal é o gasto médio de uma câmara cearense (gasto total das câmaras dividido pelo número de câmaras), com dados do Tribunal de Contas do Ceará. Fontes e método completos na <a href=\"https://quantocustaum.com/#metodo\">metodologia</a>.";
+  }).catch(() => { document.getElementById("esf-cartoes").innerHTML = '<p class="sub">Não foi possível carregar os totais agora. Tente novamente em instantes.</p>'; });
+})();
+</script>
+</body>
+</html>

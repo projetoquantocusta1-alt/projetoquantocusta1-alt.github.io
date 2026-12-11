@@ -308,6 +308,11 @@ dialog.empresa::backdrop { background: rgba(20,40,63,.55); }
 .div-top a { font-weight: 700; color: var(--azul-esc); text-decoration: none; }
 .saiba-mais { display: inline-block; margin-top: 6px; font-weight: 700; color: var(--azul); text-decoration: none; }
 .saiba-mais:hover { text-decoration: underline; }
+.card-saiba { margin: 0 0 12px; }
+.card-saiba > summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--azul); list-style: none; }
+.card-saiba > summary::-webkit-details-marker { display: none; }
+.card-saiba > summary::before { content: "ⓘ "; }
+.card-saiba[open] > summary { margin-bottom: 8px; }
 .div-top a:hover { text-decoration: underline; }
 .div-top .uf { font-size: .78em; color: var(--suave); font-weight: 700; }
 .div-top .d-val { margin-left: auto; font-variant-numeric: tabular-nums; }

@@ -68,7 +68,7 @@ function comparar(T) {
   if (s?.por_cadeira) it.push(`<b>1 senador</b> ${curto(s.por_cadeira.valor)}/ano (${s.por_cadeira.ano}, sem a equipe do gabinete)`);
   if (m?.por_vereador && m?.vereadores) { const cam = (m.por_vereador.valor * m.vereadores) / m.total_municipios;
     it.push(`<b>1 câmara municipal do Ceará</b> ${curto(cam)}/ano em média (${m.por_vereador.ano}) · ${curto(m.por_vereador.valor)} por vereador`); }
-  $("#comparar").innerHTML = it.length ? "Lado a lado: " + it.join(" · ") + ". Valores corrigidos pela inflação." : "";
+  const elC = $("#comparar"); if (elC) elC.innerHTML = it.length ? "Lado a lado: " + it.join(" · ") + ". Valores corrigidos pela inflação." : "";
 }
 
 // valores do ano em andamento em "valores de hoje" (IPCA), como nas barras e nos sites; o robô grava os valores da época
@@ -188,11 +188,8 @@ function cartao(id, x, T) {
     quem = `${nf(nMun)} municípios${sics.length ? ` de ${nf(1 + sics.length)} estados` : ""}${nVer ? ` · ${nf(nVer)} vereadores` : ""}`;
     tag = sics.length <= 2 ? eLista(["Ceará", ...sics.map(N)]) : `${nf(1 + sics.length)} estados`;
     valorRot = `o que as câmaras municipais separaram para gastar em ${x.ano}, já corrigido pela inflação`;
-    // média por vereador de todos os estados (câmara ÷ vereadores), em vez de um quadro por estado
-    const comVer = [x, ...sics].filter((e) => e.por_vereador && e.vereadores);
-    const mediaVer = comVer.length ? comVer.reduce((s, e) => s + e.por_vereador.valor * e.vereadores, 0) / comVer.reduce((s, e) => s + e.vereadores, 0) : null;
-    inds = [[`quanto cada vereador custa por ano, em média (o gasto da câmara dividido pelo número de vereadores)`, mediaVer ? curto(mediaVer) : "—"],
-            [`gasto dos gabinetes do prefeito e do vice no Ceará em ${x.ano} (não entra no total acima; por enquanto só o Ceará tem esse dado)`, curto(hoje(x.gabinetes_registrado_ano))]];
+    // card da inicial fica enxuto: custo por vereador e gabinetes saíram daqui (estão na página das cidades e na página Comparar esferas)
+    inds = [];
     const ate = (b) => b.bimestre && b.bimestre < 6 ? `, até ${["", "fev", "abr", "jun", "ago", "out", "dez"][b.bimestre]}` : "";
     // a lista por estado (nomes + valores) foi retirada do cartão para deixá-lo limpo; o detalhe por estado fica na página das cidades
     const bm = sics.map((b) => b.bimestre).filter((v) => v && v < 6);
@@ -213,14 +210,16 @@ function cartao(id, x, T) {
   const pagoLiq = id === "municipios" && x.cobertura ? hoje((x.pago_ano || 0) + sicM.reduce((s, b) => s + (b.liquidado_ano || 0), 0)) : 0;
   const valor = id === "municipios" ? (x.cobertura ? curto(hoje((x.registrado_ano ?? x.total_ano) + sicM.reduce((s, b) => s + (b.registrado_ano || 0), 0))) : "—") : curto((x.historico || []).find((h) => h[0] === x.ano)?.[1] ?? x.total_ano);   // deputados/senadores: o mesmo valor da barra e do site (valores de hoje)
   const hist = sicM.length ? somaHist(x.historico, ...sicM.map((b) => b.historico)) : x.historico;
+  const avisos = `${aviso}${avisoBa}${avisoDiv}`;
+  const avisoBloco = avisos.trim() ? `<details class="card-saiba"><summary>Saiba mais sobre estes dados</summary><div class="card-saiba-corpo">${avisos}</div></details>` : "";
   return `<article class="cartao" style="--c:${e.cor}">
     <div class="k"><span>${e.k}</span>${tag ? `<span class="tag">${tag}</span>` : ""}</div>
     <h3>${e.nome}</h3><p class="quem">${quem}</p>
     <div class="valor"><b class="num">${valor}</b><span>${valorRot}${x.meses && x.meses < 12 ? " (até agora)" : ""}</span></div>
     ${pagoLiq ? `<p class="valor-sub">desse valor, <b class="num">${curto(pagoLiq)}</b> já saíram de fato dos cofres</p>` : ""}
     ${partes}${barras(hist)}
-    ${aviso}${avisoBa}${avisoDiv}
-    <div class="inds">${inds.map(([r, v]) => `<div class="ind"><small>${r}</small><b class="num">${v}</b></div>`).join("")}</div>
+    ${avisoBloco}
+    ${inds.length ? `<div class="inds">${inds.map(([r, v]) => `<div class="ind"><small>${r}</small><b class="num">${v}</b></div>`).join("")}</div>` : ""}
     <a class="ir" href="${esc(x.url)}"><span>${e.ir}</span><span aria-hidden="true">→</span></a>
   </article>`;
 }
