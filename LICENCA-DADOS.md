@@ -15,9 +15,9 @@ O **código** é licenciado à parte, sob a licença MIT (veja o arquivo `LICENS
 
 ## Como citar
 
-- **ABNT:** SOCIEDADE DO PROGRESSO. *Quanto Custa*. 2026. DOI: 10.5281/zenodo.24486227. Disponível em: https://doi.org/10.5281/zenodo.24486227. Acesso em: [dia mês ano].
+- **ABNT:** SOUZA, Matheus; LINHARES, Fábio. *Quanto Custa*. 2026. DOI: 10.5281/zenodo.24486227. Disponível em: https://doi.org/10.5281/zenodo.24486227. Acesso em: [dia mês ano].
 - **DOI (todas as versões):** https://doi.org/10.5281/zenodo.24486227
-- **Curta:** Quanto Custa (Sociedade do Progresso). quantocustaum.com, acesso em [data].
+- **Curta:** Quanto Custa (Matheus Bruno e Fábio Linhares). quantocustaum.com, acesso em [data].
 
 Ao citar um número específico, indique a página (cidade, deputado ou senador) e a data do acesso, porque
 os dados são atualizados todos os dias.

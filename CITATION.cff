@@ -4,7 +4,10 @@ title: "Quanto Custa"
 abstract: "Transparência de gasto público no Brasil: deputados federais, senadores, prefeituras e câmaras municipais e deputados estaduais, com dados oficiais atualizados diariamente e corrigidos pela inflação."
 type: dataset
 authors:
-  - name: "Sociedade do Progresso"
+  - family-names: "Souza"
+    given-names: "Matheus"
+  - family-names: "Linhares"
+    given-names: "Fábio"
 url: "https://quantocustaum.com"
 repository-code: "https://github.com/projetoquantocusta1-alt/projetoquantocusta1-alt.github.io"
 license: MIT

@@ -16,7 +16,7 @@ conversas antigas**: como o projeto funciona e as armadilhas já descobertas.
 
 "Quanto Custa?" — sites de transparência de gasto público em **quantocustaum.com** (GitHub Pages). Mostra quanto
 custam os políticos e para onde vai o dinheiro, com **dados oficiais, atualizados todo dia por robôs, corrigidos
-pela inflação (IPCA)**. Feito pela "Sociedade do Progresso" (sem nome de autor — regra 5).
+pela inflação (IPCA)**. Feito por **Matheus Bruno e Fábio Linhares** (ver regra 5; o nome antigo "Sociedade do Progresso" foi aposentado).
 
 O dono **não é programador**: responder sempre em **português simples**. Publicar na `main` é autorizado.
 

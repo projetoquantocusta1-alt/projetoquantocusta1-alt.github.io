@@ -7,7 +7,7 @@
    mandou o balancete ao TCE). Se o dado está errado na fonte e não avisamos, a culpa passa a ser nossa.
 3. **Não publicar número que não conseguimos conferir.** Na dúvida, fica de fora, com o aviso do item 1.
 4. **CPF nunca inteiro**: sempre mascarado (***.456.789-**), em dados, páginas e arquivos brutos.
-5. **Anonimato**: nenhum nome de autor nem link pessoal no site ("Sociedade do Progresso" pode).
+5. **Autoria**: o projeto é assinado por **Matheus Bruno e Fábio Linhares** (identidade pública desde dez/2026; antes era anônimo, assinado "Sociedade do Progresso", nome já aposentado).
 6. **robots.txt de cada fonte é respeitado**, e os robôs consultam devagar (pausa entre consultas).
 7. Robôs gravam como `robo-quanto-custa`; não enviar mudanças enquanto o robô do mesmo repositório estiver salvando.
 8. Não mudar as cores do mapa.
