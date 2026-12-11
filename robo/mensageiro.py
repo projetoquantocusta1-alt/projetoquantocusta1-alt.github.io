@@ -29,7 +29,8 @@ SICONFI = {"BA": "Bahia", "PE": "Pernambuco", "PB": "Paraíba", "RN": "Rio Grand
            "MA": "Maranhão", "PI": "Piauí", "AL": "Alagoas", "SE": "Sergipe", "SP": "São Paulo",
            "GO": "Goiás", "MT": "Mato Grosso", "MS": "Mato Grosso do Sul",
            "AC": "Acre", "AM": "Amazonas", "AP": "Amapá", "PA": "Pará",
-           "RO": "Rondônia", "RR": "Roraima", "TO": "Tocantins"}
+           "RO": "Rondônia", "RR": "Roraima", "TO": "Tocantins",
+           "RJ": "Rio de Janeiro", "SC": "Santa Catarina"}
 REPOS = {"deputados": "quanto-custa-deputados", "senadores": "quanto-custa-senadores", "municipios": "quanto-custa-municipios",
          **{f"municipios_{u.lower()}": f"quanto-custa-municipios-{u.lower()}" for u in SICONFI}}
 CHAVES_MUN = ["municipios"] + [f"municipios_{u.lower()}" for u in SICONFI]
