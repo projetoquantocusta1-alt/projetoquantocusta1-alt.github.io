@@ -15,8 +15,8 @@ O **código** é licenciado à parte, sob a licença MIT (veja o arquivo `LICENS
 
 ## Como citar
 
-- **ABNT:** SOUZA, Matheus; LINHARES, Fábio. *Quanto Custa*. 2026. DOI: 10.5281/zenodo.24486227. Disponível em: https://doi.org/10.5281/zenodo.24486227. Acesso em: [dia mês ano].
-- **DOI (todas as versões):** https://doi.org/10.5281/zenodo.24486227
+- **ABNT:** SOUZA, Matheus; LINHARES, Fábio. *Quanto Custa*. 2026. DOI: 10.5281/zenodo.24486226. Disponível em: https://doi.org/10.5281/zenodo.24486226. Acesso em: [dia mês ano].
+- **DOI (todas as versões):** https://doi.org/10.5281/zenodo.24486226
 - **Curta:** Quanto Custa (Matheus Bruno e Fábio Linhares). quantocustaum.com, acesso em [data].
 
 Ao citar um número específico, indique a página (cidade, deputado ou senador) e a data do acesso, porque
