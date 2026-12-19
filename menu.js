@@ -35,8 +35,8 @@
     menu.addEventListener("click", (e) => { if (e.target.closest("a")) { menu.classList.remove("aberto"); hamb.setAttribute("aria-expanded", "false"); } });
   }
 
-  // menus "Políticos" e "Dívidas": no toque (sem mouse), o botão abre e fecha a lista
-  ["sub-pol", "sub-div"].forEach((id) => {
+  // menus "Políticos", "Dívidas" e "Fornecedores": no toque (sem mouse), o botão abre e fecha a lista
+  ["sub-pol", "sub-div", "sub-forn"].forEach((id) => {
     const sm = document.getElementById(id); if (!sm) return;
     const b = sm.querySelector(".sub-bot");
     b.addEventListener("click", (e) => { e.stopPropagation(); const a = sm.classList.toggle("aberto"); b.setAttribute("aria-expanded", String(a)); });
