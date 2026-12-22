@@ -8,9 +8,12 @@
 | Falha de internet registrada como "não entregou" | O robô tratava resposta vazia e erro do mesmo jeito | código: erro de consulta não vira falta |
 | CPF de MEI no fim do nome da empresa (São Paulo e incentivos fiscais) | A busca só via CPF com pontos e não olhava todos os sites | privacidade: 11 dígitos com dígito verificador, em todos os repositórios |
 | São Paulo, Rio e Santa Catarina fora das conferências | A lista de estados estava escrita à mão | inventário: o que existe na pasta e no portal precisa estar na lista |
+| Detalhe nota a nota do Ceará (dois repositórios no ar) nunca era auditado | Não aparece no portal nem estava na lista | inventário e contas: pagamentos do Ceará |
 | Páginas do Rio e de Santa Catarina **em branco** no ar (GitHub Pages desligado) | Só se testava a cópia local | site: baixa cada arquivo publicado |
 | Câmara inverteu o sinal dos reembolsos (22/12/2026); a primeira correção esqueceu Correios e o desconto do auxílio-moradia | A primeira prova olhou só o total ("99%, bate"), não deputado por deputado | fonte: cada deputado contra o arquivo oficial |
+| Recoleta de um ano fechado atualizou a cota de cada deputado, mas não as notas (22/12/2026) | O robô só regravava notas uma vez por semana | contas: auditoria nota a nota do site. Rode a auditoria também DEPOIS de recoletar |
 | Gasto total do Ceará na lista nunca era comparado com a ficha | Só a câmara era | contas: Ceará |
+| Devedores e Dívida ainda assinavam com o nome antigo do projeto | Ninguém comparava os textos entre os sites; apareceu olhando as imagens das telas | código: assinatura antiga |
 
 **Padrões por trás deles**
 - Ausência de dado tratada como fato. Pergunte sempre: o robô não achou ou não existe?
@@ -27,6 +30,8 @@
 - Soma das áreas maior que o gasto total nas prefeituras do Tesouro: as áreas incluem operações entre órgãos da própria prefeitura.
 - Gasto por habitante absurdo num único ano: em geral a prefeitura digitou errado no Tesouro. Confira na fonte; se lá está igual,
   não é erro nosso, mas não use a cidade em destaque.
+- Cidade do Ceará sem gasto total no ano em andamento: a câmara já mandou o balancete do mês e a prefeitura ainda não
+  (`sem_executivo`). O site mostra "sem dado" em vez de um total falso.
 - 135 senadores em 2011 e 2019: ano de troca de mandato, com suplentes.
 - Diferença entre painel e estados logo após os robôs rodarem: o painel é refeito 3 vezes por dia. Rode `robo/mensageiro.py` e compare de novo.
 - "Lista das 25 maiores" que não soma o total: é uma lista cortada.

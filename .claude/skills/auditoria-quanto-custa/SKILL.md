@@ -57,7 +57,8 @@ Planta erros conhecidos numa cópia de mentira e confere se todos são pegos. Te
 ## Novo site ou estado
 
 Inclua em `REPOS`/`UFS` (`scripts/base.py`) e escreva a checagem das contas dele. O inventário acusa repositório fora da lista,
-porque foi assim que São Paulo ficou meses sem ser conferido.
+porque foi assim que São Paulo ficou meses sem ser conferido. Ele só enxerga o que está na pasta ou citado no portal: compare também
+com a lista de repositórios da conta no GitHub (`list_repos`), pois um site sem link escapa.
 
 ## Regras
 

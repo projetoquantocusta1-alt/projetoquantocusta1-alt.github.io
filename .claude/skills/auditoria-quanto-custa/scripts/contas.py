@@ -6,8 +6,9 @@ import re
 import subprocess
 import sys
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 
-from base import HUB, UFS, Registro, dados, ler, pasta, perto
+from base import HUB, SO_DADOS, UFS, Registro, dados, ler, pasta, perto
 
 
 def _do_site(r, raiz, repo):
@@ -167,6 +168,41 @@ def ceara(raiz, _cfg):
     if "gasto_total" not in comuns or "camara" not in comuns:
         r.add("NAO_VERIFICADO", "Prefeituras CE: gasto total ou câmara não aparece na ficha", list(comuns))
     r.checar("Prefeituras CE: soma das áreas = gasto total", func, n)
+    return r.itens
+
+
+def _notas_ce(f):
+    D = ler(f)
+    i = D["colunas"].index("valor")
+    return f.parent.name, str(D["ano"]), D["total"], sum(l[i] for l in D["linhas"]), len(D["linhas"]) == D["n_favorecidos"], D["mes_ref"], D["conferencia"].get("ok")
+
+
+def ceara_notas(raiz, _cfg):
+    """Pagamentos nota a nota do Ceará (dois repositórios à parte, no ar) x gasto total da cidade."""
+    r = Registro("contas")
+    R = ler(dados(raiz, "quanto-custa-municipios") / "resumo.json")
+    g, mr = R["campos"].index("gasto_total"), R["campos"].index("mes_ref")
+    G = {(str(m["sim"]), a): (l[g], l[mr]) for m in R["municipios"] for a, l in m["anos"].items()}
+    fs = [f for x in SO_DADOS[:2] for d in (dados(raiz, x) / "f").iterdir() for f in d.glob("*.json")]
+    soma, tot, vistos, espera, pequenas, declaradas = [], [], set(), 0, 0, 0
+    with ProcessPoolExecutor(3) as ex:
+        for sim, a, t, s, n, mes, ok in ex.map(_notas_ce, fs, chunksize=20):
+            vistos.add((sim, a))
+            if not perto(t, s, 5) or not n:
+                soma.append(f"{sim}/{a}: total {t:.2f} x soma {s:.2f}")
+            v, m = G.get((sim, a), (None, None))
+            if v is None or m != mes:             # prefeitura ainda não mandou o último mês, ou o detalhe é de um mês antes
+                espera += 1
+            elif not ok:                          # diferença entre nota e balancete que o robô já marca
+                declaradas += 1
+            elif abs(t - v) > max(1, .05 * v):
+                tot.append(f"{sim}/{a}: notas {t:.2f} x gasto da cidade {v}")
+            elif abs(t - v) > 1:
+                pequenas += 1
+    r.add("INFO", "Prefeituras CE: pagamentos x balancete", f"{pequenas} diferenças menores que 5%; {declaradas} maiores, já marcadas pelo robô; {espera} com meses diferentes")
+    r.checar("Prefeituras CE: soma dos pagamentos por favorecido = total", soma, len(fs))
+    r.checar("Prefeituras CE: pagamentos = gasto total da cidade (tolerância de 5%)", tot, len(fs), "AVISO")
+    r.checar("Prefeituras CE: toda cidade e ano tem o detalhe", [f"{s}/{a}" for s, a in G if (s, a) not in vistos], len(G), "AVISO")
     return r.itens
 
 

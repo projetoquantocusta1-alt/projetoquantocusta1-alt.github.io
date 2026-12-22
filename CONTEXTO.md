@@ -146,8 +146,8 @@ sites do governo continuam bloqueados; para eles vale o que está abaixo.
 Deputados federais; senadores; prefeituras de **20 estados** (CE + 19 SICONFI: todo o NE, CO, N e agora São Paulo); deputados
 estaduais **CE/BA/RN/MG**; **dívida das prefeituras** nos 20 estados (ficha + ranking, com filtro de ano) + painel
 nacional no hub; no seletor de estado há **"Todos os municípios (só a dívida)"** = ranking nacional (`docs/todos.js`,
-junta o `divida.json` dos 19); dívida pública; devedores da União; Índice de Governança (prévia). Pages ligado em todos, menos
-**Rio de Janeiro e Santa Catarina** (12/2026: falta o dono ligar; sem isso a página do estado não abre).
+junta o `divida.json` dos 19); dívida pública; devedores da União; Índice de Governança (prévia). Pages ligado em todos os publicados
+(estado novo: o dono precisa ligar o Pages **antes** de entrar no seletor, senão a página não abre).
 
 ## 11. Pendências e ideias → GitHub Issues
 

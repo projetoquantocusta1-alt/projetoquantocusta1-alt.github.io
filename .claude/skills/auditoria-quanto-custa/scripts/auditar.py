@@ -13,14 +13,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import acusacoes, codigo, contas, fonte, inventario, noar, privacidade, robos  # noqa: E402,E401
-from base import AUXILIARES, NIVEIS, REPOS, pasta  # noqa: E402
+from base import NIVEIS, REPOS, SO_DADOS, pasta  # noqa: E402
 
 ORG = "https://github.com/projetoquantocusta1-alt/"
 PASSOS = [("fonte", fonte.prefeituras), ("privacidade", privacidade.rodar), ("telas", noar.telas), ("inventario", inventario.rodar),
           ("fonte", fonte.camara), ("fonte", fonte.senado), ("fonte", fonte.banco_central), ("fonte", fonte.nao_cobertas),
           ("contas", contas.do_site("quanto-custa-deputados")), ("contas", contas.do_site("quanto-custa-senadores")),
           ("contas", contas.do_site("quanto-custa-deputados-estaduais")), ("contas", contas.do_site("quanto-custa-municipios")),
-          ("contas", contas.portal), ("contas", contas.prefeituras), ("contas", contas.ceara), ("contas", contas.demais),
+          ("contas", contas.portal), ("contas", contas.prefeituras), ("contas", contas.ceara), ("contas", contas.ceara_notas), ("contas", contas.demais),
           ("acusacoes", acusacoes.prefeituras), ("acusacoes", acusacoes.politicos), ("acusacoes", acusacoes.mudou_sozinho),
           ("robos", robos.rodar), ("codigo", codigo.rodar), ("site", noar.publicado)]
 
@@ -40,10 +40,12 @@ def atualizar(raiz):
         if p is None:
             d = raiz / x
             for prof in (["--shallow-since=15 days ago"], ["--depth", "5"]):
-                if subprocess.run(["git", "clone", "-q", *prof, "-b", "main", ORG + x, str(d)], capture_output=True).returncode == 0:
+                if subprocess.run(["git", "clone", "-q", *prof, *(["-b", "main"] if x != "quanto-custa-obras" else []), ORG + x, str(d)], capture_output=True).returncode == 0:
                     return None
             return f"{x}: não consegui clonar"
         g = lambda *a: subprocess.run(["git", "-C", str(p), *a], capture_output=True, text=True)
+        if x == "quanto-custa-obras":            # projeto parado, num ramo próprio
+            return None
         f = g("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")
         if f.returncode:
             return f"{x}: {f.stderr.strip()[:120]}"
@@ -53,7 +55,7 @@ def atualizar(raiz):
                 return f"{x}: há mudança local, não avancei"
         return None
     with ThreadPoolExecutor(6) as ex:
-        return [m for m in ex.map(um, [*REPOS, *sorted(AUXILIARES - {'quanto-custa-sp'})]) if m]
+        return [m for m in ex.map(um, [*REPOS, *SO_DADOS, 'quanto-custa-nucleo']) if m]
 
 
 def main():

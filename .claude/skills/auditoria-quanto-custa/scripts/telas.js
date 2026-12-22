@@ -34,9 +34,12 @@ function esperado(u) {
     for (let x; (x = fila.shift());) {
       const [u, [tela, w, h]] = x, erros = [], faltando = [];
       const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: tela === "celular", hasTouch: tela === "celular" }), p = await c.newPage();
-      await p.route("**/*", (r) => r.request().url().startsWith(base) || /^(data|blob):/.test(r.request().url()) ? r.continue() : r.abort());
+      // endereço completo do próprio site também sai da cópia local; serviços de terceiros ficam de fora
+      await p.route("**/*", async (r) => { const x = r.request().url(), m = x.match(/^https:\/\/quantocustaum\.com\/(.*)$/);
+        if (m) { const y = await fetch(base + m[1]); return r.fulfill({ status: y.status, contentType: y.headers.get("content-type") || undefined, headers: { "access-control-allow-origin": "*" }, body: Buffer.from(await y.arrayBuffer()) }); }
+        return x.startsWith(base) || /^(data|blob):/.test(x) ? r.continue() : r.abort(); });
       p.on("pageerror", (e) => erros.push(e.message.slice(0, 160)));
-      p.on("response", (r) => r.status() === 404 && r.url().startsWith(base) && faltando.push(r.url().slice(base.length)));
+      p.on("response", (r) => r.status() === 404 && (r.url().startsWith(base) || r.url().startsWith("https://quantocustaum.com/")) && faltando.push(r.url().replace(base, "/")));
       let q = { quebrado: [], tamanho: 0, sobra: 0 }, valor = [], exp = [];
       try {
         await p.goto(base + u, { waitUntil: "load", timeout: 40000 });
@@ -49,6 +52,8 @@ function esperado(u) {
         });
         exp = esperado(u); const txt = (await p.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), t = []; for (let n; (n = w.nextNode());) t.push(n.textContent); return t.join(" "); })).replace(/[\s ]+/g, " ");
         valor = exp.filter(([, re]) => !re.test(txt)).map(([k, re]) => `${k}: esperado ${re.source}`);
+        // fecha as boas-vindas e o tutorial para a foto mostrar a página
+        for (let k = 0; k < 3; k++) for (const t of ["Pular tutorial", "Começar"]) { const z = p.getByRole("button", { name: t }).first(); if (await z.isVisible().catch(() => false)) { await z.click().catch(() => {}); await p.waitForTimeout(250); } }
         await p.screenshot({ path: path.join(SAIDA, `${tela}-${u.replace(/[^a-z0-9]+/gi, "_") || "inicio"}.png`) });
       } catch (e) { erros.push("não abriu: " + e.message.split("\n")[0]); }
       out.push({ url: "/" + u, tela, erros, faltando, valor, conferiu: exp.length, ...q }); await c.close();

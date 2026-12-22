@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import acusacoes, codigo, contas, fonte, inventario, noar, privacidade, robos  # noqa: E402,E401
-from base import AUXILIARES, HUB, REPOS, pasta  # noqa: E402
+from base import AUXILIARES, HUB, REPOS, SO_DADOS, pasta  # noqa: E402
 
 RAIZ = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/user").resolve()
 SO = sys.argv[2] if len(sys.argv) > 2 else ""            # só os casos com este texto no nome
@@ -24,7 +24,7 @@ M = "quanto-custa-municipios-"
 class Copia:
     def __init__(self, tmp):
         self.r = Path(tmp)
-        for x in [*REPOS, *AUXILIARES]:
+        for x in [*REPOS, *SO_DADOS, *AUXILIARES]:
             if (p := pasta(RAIZ, x)):
                 (self.r / x).symlink_to(p)
 
@@ -108,6 +108,9 @@ def _soma(cam, v):
     return f
 
 
+_fce = next((str(f.relative_to(p)) for p in [pasta(RAIZ, SO_DADOS[0])  / "docs/dados"] for f in sorted((p / "f").glob("*/2024.json"))), "")
+
+
 # (nome, estrago, checagem, trecho do nome da checagem, marca que tem de aparecer no resultado)
 CASOS = [
     ("valor da câmara alterado na lista", lambda c: c.js(M + "pe/docs/dados/resumo.json", _cam), contas.prefeituras, "lista = ficha", "#X#"),
@@ -117,6 +120,7 @@ CASOS = [
     ("incentivo de uma empresa alterado", lambda c: c.js("isencao-fiscal/docs/dados/empresas.json", lambda d: d[0].__setitem__(3, d[0][3] + 1e6)), contas.demais, "Incentivos: empresas", "empresas"),
     ("nota do índice alterada", lambda c: c.js(HUB + "/dados/indice.json", _soma(["municipios", 0, "nota"], -40)), contas.demais, "Índice: nota", ""),
     ("gasto total do Ceará alterado", lambda c: c.js("quanto-custa-municipios/docs/dados/resumo.json", _todas), contas.ceara, "lista = ficha", "#X#"),
+    ("pagamento do Ceará alterado", lambda c: c.js("quanto-custa-municipios-ce-detalhe/docs/dados/" + _fce, lambda d: d["linhas"][0].__setitem__(4, d["linhas"][0][4] + 5e5)), contas.ceara_notas, "pagamentos", _fce[2:-5]),
     ("arquivo com NaN", lambda c: c.txt(M + "ro/docs/dados/divida.json", lambda t: t[:-1] + ', "x": NaN}'), inventario.rodar, "NaN", M + "ro"),
     ("estado sumiu da pasta", lambda c: (c.r / (M + "sp")).unlink(), inventario.rodar, "Todos os repositórios", M + "sp"),
     ("site novo esquecido pela auditoria", lambda c: (c.r / "quanto-custa-estatais").mkdir(), inventario.rodar, "fora da lista", "estatais"),
@@ -130,6 +134,7 @@ CASOS = [
     ("erro de rede virando 'não entregou'", lambda c: c.txt(M + "ma/atualizar.py", lambda t: t + "\ndef f():\n    try:\n        g()\n    except Exception:\n        return {'falta': 'hoje'}\n"), codigo.rodar, "Erro de consulta", M + "ma"),
     ("correção que não chegou a um estado", lambda c: c.txt(M + "to/coletor/siconfi.py", lambda t: t + "\n# velho\n"), codigo.rodar, "idênticos", "TO"),
     ("erro de sintaxe no JavaScript", lambda c: c.txt("quanto-custa-senadores/docs/app.js", lambda t: t + "\nfunction ( {"), codigo.rodar, "sintaxe", "senadores"),
+    ("assinatura antiga numa página", lambda c: c.txt("quanto-custa-divida/docs/index.html", lambda t: t + "<!-- Sociedade do Progresso -->"), codigo.rodar, "assinatura", "divida"),
     ("robô parado", lambda c: c.txt(M + "ap/docs/dados/meta.json", lambda t: re.sub(r'("(?:gerado_em|atualizado_em)":\s*")\d{4}', r"\g<1>2020", t)), robos.rodar, "Dados atualizados", M + "ap"),
     ("relatório diário no vermelho", lambda c: c.txt("quanto-custa-senadores/AUDITORIA.md", lambda t: "🔴 algo"), robos.rodar, "AUDITORIA.md", "senadores"),
     ("valores diferentes do Tesouro", lambda c: c.js(M + "ac/docs/dados/resumo.json", _todas), (fonte.prefeituras, {"ufs": ["AC"], "amostra": 2}), "gasto total e câmara", "#X#"),

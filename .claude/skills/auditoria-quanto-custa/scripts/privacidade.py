@@ -4,7 +4,7 @@ import re
 import subprocess
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
-from base import AUXILIARES, REPOS, Registro, cpf_valido, pasta
+from base import AUXILIARES, REPOS, SO_DADOS, Registro, cpf_valido, pasta
 
 PONTUADO = re.compile(r"(?<!\d)(?<!\d[./-])\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)")
 ROTULADO = re.compile(r"CPF\W{0,4}(\d{3}\.?\d{3}\.?\d{3}-?\d{2})(?!\d)", re.I)
@@ -51,7 +51,7 @@ def _grep(p):
 
 def rodar(raiz, cfg):
     r = Registro("privacidade")
-    ps = [p for x in [*REPOS, *AUXILIARES] if (p := pasta(raiz, x))]
+    ps = [p for x in [*REPOS, *SO_DADOS, *AUXILIARES] if (p := pasta(raiz, x))]
     alvos = [str(p) + "/" for p in ps]
     with ThreadPoolExecutor(cfg.get("processos", 4)) as ex:
         res = list(ex.map(_grep, alvos))

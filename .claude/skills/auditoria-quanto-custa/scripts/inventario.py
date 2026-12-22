@@ -2,15 +2,15 @@
 import re
 import subprocess
 
-from base import AUXILIARES, HUB, REPOS, UFS, Registro, dados, ler, pasta
+from base import AUXILIARES, HUB, REPOS, SO_DADOS, UFS, Registro, dados, ler, pasta
 
 
 def rodar(raiz, _cfg):
     r = Registro("inventário")
-    r.checar("Todos os repositórios estão na pasta", [x for x in REPOS if pasta(raiz, x) is None], len(REPOS))
+    r.checar("Todos os repositórios estão na pasta", [x for x in [*REPOS, *SO_DADOS] if pasta(raiz, x) is None], len(REPOS) + len(SO_DADOS))
     achados = {p.name for base in (raiz, raiz / "projetoquantocusta1-alt") if base.exists() for p in base.iterdir()
                if p.is_dir() and (p.name.startswith("quanto-custa") or p.name == "isencao-fiscal")}
-    r.checar("Nenhum repositório fora da lista da auditoria (senão ele nunca é conferido)", sorted(achados - set(REPOS) - AUXILIARES), len(achados))
+    r.checar("Nenhum repositório fora da lista da auditoria (senão ele nunca é conferido)", sorted(achados - set(REPOS) - set(SO_DADOS) - AUXILIARES), len(achados))
     hub = pasta(raiz, HUB)
     citados = set()
     for f in [*hub.glob("*.html"), *hub.glob("*.js"), *hub.glob("*/*.html"), hub / "sitemap.xml"]:

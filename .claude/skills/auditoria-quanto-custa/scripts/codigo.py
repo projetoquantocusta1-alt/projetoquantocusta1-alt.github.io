@@ -64,6 +64,8 @@ def rodar(raiz, _cfg):
     sem = [x for x, p in ps.items() if x not in AUXILIARES and any((p / "coletor").rglob("*.py")) and re.search(r"fornecedor", " ".join(f.read_text("utf-8") for f in (p / "coletor").glob("*.py")), re.I)
            and not any("privacidade" in f.read_text("utf-8") for f in [*p.glob("*.py"), *(p / "coletor").glob("*.py")])]
     r.checar("Todo robô que grava fornecedor usa o mascarador de CPF", sem, len(ps))
+    velho = [f"{x}/{f.relative_to(p)}" for x, p in ps.items() for f in [*(p if x == HUB else p / "docs").glob("*.html"), *(p if x == HUB else p / "docs").glob("*.js")] if "Sociedade do Progresso" in f.read_text("utf-8", "ignore")]
+    r.checar("Nenhuma página com a assinatura antiga do projeto", velho, len(ps))
     siconfi = [p for x, p in ps.items() if re.search(r"municipios-..$", x)]
     r.checar("Robôs estaduais pedem também o relatório simplificado", [p.name for p in siconfi if "Simplificado" not in (p / "coletor/siconfi.py").read_text("utf-8")], len(siconfi))
     return r.itens

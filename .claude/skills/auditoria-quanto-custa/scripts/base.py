@@ -12,7 +12,9 @@ UFS = {"AC": 22, "AL": 102, "AM": 62, "AP": 16, "BA": 417, "ES": 78, "GO": 246, 
 REPOS = [HUB, "quanto-custa-deputados", "quanto-custa-senadores", "quanto-custa-deputados-estaduais",
          "quanto-custa-municipios", "quanto-custa-devedores", "quanto-custa-divida", "isencao-fiscal",
          *[f"quanto-custa-municipios-{u.lower()}" for u in UFS]]
-AUXILIARES = {"quanto-custa-nucleo", "quanto-custa-sp"}     # sem site próprio (núcleo comum; repositório vazio)
+AUXILIARES = {"quanto-custa-nucleo", "quanto-custa-sp", "quanto-custa-investigativo"}     # sem site próprio (núcleo comum; repositório vazio; privado)
+# sem robô próprio, mas públicos: o detalhe nota a nota do Ceará (no ar) e o projeto de obras
+SO_DADOS = ["quanto-custa-municipios-ce-detalhe", "quanto-custa-municipios-ce-detalhe-historico", "quanto-custa-obras"]
 _cache_pastas: dict = {}
 
 
