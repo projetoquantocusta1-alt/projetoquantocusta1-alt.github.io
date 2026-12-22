@@ -79,12 +79,16 @@ Os 18 estados SICONFI: BA, PE, PB, RN, MA, PI, AL, SE (Nordeste) + GO, MT, MS (C
 
 ## 5. Regra de publicação de um estado SICONFI
 
-Um estado entra no hub/Índice quando a **primeira coleta terminou** = `cobertura[ano-1] + faltas[ano-1] >= 0.98*total`.
-Motivo: em vários estados, **parte dos municípios realmente não envia o relatório ao Tesouro** (confirmado: a API
-responde vazio). Isso é o retrato real, não coleta parcial → publicamos **"com aviso"** (KPI "Sem relatório no Tesouro: N",
+Um estado entra no hub/Índice quando a **primeira coleta terminou** = `cobertura[ano-1] + faltas[ano-1] >= 0.98*total`, com `faltas` **confirmadas** e `pendentes` perto de zero.
+⚠️ Até 12/2026 este manual dizia que "API vazia = não entregou". **Era falso**: cidade com menos de 50 mil habitantes pode
+entregar o relatório **simplificado**, que o robô não pedia. Só o `extrato_entregas` do Tesouro prova que não houve entrega.
+O que ainda não foi conferido fica em `pendentes` ("em conferência") e não acusa ninguém. Quem de fato não entregou → publicamos **"com aviso"** (KPI "Sem relatório no Tesouro: N",
 nota 0 no Índice com prova, mapa "X de Y enviaram"). Os que não enviaram vão para "Quem não prestou contas".
 
-## 6. O container NÃO acessa sites do governo nem o quantocustaum.com
+## 6. O que o container acessa
+
+Desde 12/2026 o ambiente alcança `quantocustaum.com`, Tesouro (SICONFI), Câmara, Senado, Banco Central e Receita. Os demais
+sites do governo continuam bloqueados; para eles vale o que está abaixo.
 
 - **Coleta real:** só nos **runners do GitHub Actions** (os robôs). Daqui dá para disparar e ler logs (`mcp__github__*`).
 - **Testar uma fonte nova (gov):** workflow **`sondagem.yml` do repo senadores** (inputs: `urls` separadas por espaço,
@@ -111,8 +115,8 @@ nota 0 no Índice com prova, mapa "X de Y enviaram"). Os que não enviaram vão 
   (o merge de dados é esperado; **nunca** force-push na `main`). `git reset --hard` costuma ser bloqueado.
 - Ao mudar um arquivo servido (js/css), **suba o `?v=N`** nos HTML que o referenciam (cache). Para os estados SICONFI,
   a versão do `uf.js` fica no **ESTADOS do `quanto-custa-municipios/docs/index.html`**.
-- **Auditoria de sempre** (quando o dono pedir): (1) robôs no Actions; (2) `python -m pytest -q` por repo; (3)
-  `python robo/auditoria.py --local /home/user` (ERRO = corrigir, INFO = olhar); (4) render local (§6).
+- **Auditoria de sempre** (quando o dono pedir, antes de publicar e depois de mudar cálculo): skill **`auditoria-quanto-custa`**
+  (`.claude/skills/auditoria-quanto-custa/SKILL.md`). Ela confere contas, fonte oficial, acusações, CPF, robôs, site no ar e código.
 - **Registrar no CONTEXTO** só conhecimento durável; **pendências vão para as Issues**.
 
 ## 9. Armadilhas já descobertas (evitam retrabalho)
@@ -134,14 +138,16 @@ nota 0 no Índice com prova, mapa "X de Y enviaram"). Os que não enviaram vão 
   Estado só passa a trocar de ano no filtro **depois de re-coletar** com o código novo (daí disparar os `atualizar.yml`).
 - **Casos que NÃO são erro** (o dono mandou manter): câmara "zerada/negativa" (já excluída da soma); "liquidado >
   empenhado" (restos a pagar); custo por vereador alto nas capitais; empenhado do ano em andamento ≈ ano fechado
-  (empenham o ano todo no começo); cobertura baixa de um estado (municípios que não entregaram, não é bug).
+  (empenham o ano todo no começo); cobertura baixa só depois de
+  confirmada no extrato do Tesouro (já foi bug nosso: ver §5).
 
 ## 10. Estado atual (no ar)
 
 Deputados federais; senadores; prefeituras de **20 estados** (CE + 19 SICONFI: todo o NE, CO, N e agora São Paulo); deputados
 estaduais **CE/BA/RN/MG**; **dívida das prefeituras** nos 20 estados (ficha + ranking, com filtro de ano) + painel
 nacional no hub; no seletor de estado há **"Todos os municípios (só a dívida)"** = ranking nacional (`docs/todos.js`,
-junta o `divida.json` dos 19); dívida pública; devedores da União; Índice de Governança (prévia). Pages ligado em todos.
+junta o `divida.json` dos 19); dívida pública; devedores da União; Índice de Governança (prévia). Pages ligado em todos, menos
+**Rio de Janeiro e Santa Catarina** (12/2026: falta o dono ligar; sem isso a página do estado não abre).
 
 ## 11. Pendências e ideias → GitHub Issues
 

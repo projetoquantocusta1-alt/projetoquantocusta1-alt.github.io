@@ -1,0 +1,257 @@
+"""2. CONTAS: total = soma das partes, em todos os sites, e painel principal = sites de origem."""
+import contextlib
+import importlib.util
+import io
+import re
+import subprocess
+import sys
+from collections import Counter, defaultdict
+
+from base import HUB, UFS, Registro, dados, ler, pasta, perto
+
+
+def _do_site(r, raiz, repo):
+    """Usa a auditoria nota a nota que o próprio site já tem (só lê; não grava AUDITORIA.md)."""
+    p = pasta(raiz, repo) / "auditoria.py"
+    try:
+        sp = importlib.util.spec_from_file_location("aud_" + repo.replace("-", "_"), p)
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        with contextlib.redirect_stdout(io.StringIO()):
+            res = m.auditar()
+        n = max([v for v in res.values() if isinstance(v, int)] or [0])
+        r.checar(f"{repo}: auditoria nota a nota do site", [str(x)[:200] for x in res["vermelho"]], n)
+        for x in res["amarelo"]:
+            r.add("INFO", f"{repo}: diferença conhecida", x)
+    except Exception as e:  # noqa: BLE001
+        r.add("NAO_VERIFICADO", f"{repo}: auditoria nota a nota", repr(e))
+
+
+def do_site(repo):
+    def f(raiz, _cfg):
+        r = Registro("contas")
+        _do_site(r, raiz, repo)
+        return r.itens
+    return f
+
+
+def portal(raiz, _cfg):
+    """robo/auditoria.py: políticos por ano, CE, BA, PE, PB, RN, estaduais e somas do hub."""
+    r = Registro("contas")
+    hub = pasta(raiz, HUB)
+    s = subprocess.run([sys.executable, str(hub / "robo/auditoria.py"), "--local", str(raiz), "--sem-cpf"], capture_output=True, text=True)
+    fim = re.search(r"(\d+) checagens: (\d+) ok, (\d+) com erro", s.stdout)
+    for l in s.stdout.splitlines():
+        m = re.match(r"\[(ERRO|INFO)\] (.*?) — (.*)", l)
+        if m:
+            # o painel roda depois dos robôs: esta diferença costuma ser só de horário
+            r.add("AVISO" if m[1] == "ERRO" and "registrado no hub" in m[2] else m[1], m[2], m[3])
+    if fim:
+        r.add("OK", "robo/auditoria.py", f"{fim[2]} de {fim[1]} contas fecharam")
+    else:
+        r.add("NAO_VERIFICADO", "robo/auditoria.py não terminou", s.stderr[-600:])
+    return r.itens
+
+
+def prefeituras(raiz, _cfg):
+    r = Registro("contas")
+    H = ler(dados(raiz, HUB) / "totais_hub.json")
+    E, ano = H["esferas"], H["ano"]
+    det, mai, neg, func, meta_d, rep, tot, hubd, div, semarq = [], [], [], [], [], [], [], [], [], []
+    n = nh = nd = 0
+    for uf, qtd in UFS.items():
+        d = dados(raiz, f"quanto-custa-municipios-{uf.lower()}")
+        R, M = ler(d / "resumo.json"), ler(d / "meta.json")
+        ix = {c: i for i, c in enumerate(R["campos"])}
+        ms = R["municipios"]
+        if len(ms) != qtd:
+            tot.append(f"{uf}: {len(ms)} x {qtd}")
+        if len({m["ibge"] for m in ms}) != len(ms):
+            rep.append(uf)
+        por, S, L, N = Counter(), defaultdict(float), 0.0, Counter()
+        divs = {}
+        for m in ms:
+            try:
+                D = ler(d / "m" / f"{m['ibge']}.json")
+            except FileNotFoundError:
+                semarq.append(f"{uf} {m['nome']}")
+                continue
+            A = D.get("anos", {})
+            if D.get("divida"):
+                divs[m["ibge"]] = D["divida"]["anos"]
+            if set(A) != set(m["anos"]):
+                det.append(f"{uf} {m['nome']}: anos diferentes")
+            for a, l in m["anos"].items():
+                x = A.get(a, {})
+                por[a] += 1
+                n += 1
+                for k in ("periodo", "populacao", "gasto_total", "camara", "camara_liquidado", "n_vereadores"):
+                    v = l[ix[k]]
+                    if (v is None) != (x.get(k) is None) or (v is not None and abs(v - x[k]) > 0.011):
+                        det.append(f"{uf} {m['nome']} {a} {k}: {v} x {x.get(k)}")
+                g, c, al = l[ix["gasto_total"]], l[ix["camara"]] or 0, l[ix["alerta"]]
+                if g and c > g + 0.01 and not al:          # com alerta, o site já avisa e tira dos totais
+                    mai.append(f"{uf} {m['nome']} {a}")
+                if (c < 0 or (g or 0) < 0) and not al:
+                    neg.append(f"{uf} {m['nome']} {a}")
+                # funções incluem a parte intraorçamentária e o total não: a soma só pode ser maior ou igual
+                s = sum(v[0] for v in x.get("funcoes", {}).values())
+                if g and s < g - max(1, g * 1e-4):
+                    func.append(f"{uf} {m['nome']} {a}: áreas {s:.0f} < total {g:.0f}")
+                if not perto((x.get("funcoes", {}).get("Legislativa") or [0])[0], c, 0.011):
+                    det.append(f"{uf} {m['nome']} {a}: câmara x função Legislativa")
+                if not al:
+                    S[a] += c
+                    N[a] += 1
+                    if int(a) == ano:
+                        L += l[ix["camara_liquidado"]] or 0
+        for a in set(por) | set(M["cobertura"]) | set(M.get("faltas", {})) | set(M.get("pendentes", {})):
+            q = por[a], len(M.get("faltas", {}).get(a, [])), len(M.get("pendentes", {}).get(a, []))
+            if por[a] != M["cobertura"].get(a, 0):
+                meta_d.append(f"{uf} {a}: cobertura {M['cobertura'].get(a)} x {por[a]}")
+            if sum(q) > len(ms):
+                meta_d.append(f"{uf} {a}: com dado+falta+pendente = {q} passa de {len(ms)}")
+        for x in ler(d / "divida.json")["municipios"]:
+            for a, (dcl, *_r) in x["por_ano"].items():
+                nd += 1
+                if not perto(dcl, (divs.get(x["ibge"], {}).get(a) or {}).get("dcl"), 0.011):
+                    div.append(f"{uf} {x['nome']} {a}")
+        h = E.get(f"municipios_{uf.lower()}")
+        if h:
+            f = M["ipca"]["fatores"]
+            pares = [("registrado", S[str(ano)], h["registrado_ano"]), ("liquidado", L, h["liquidado_ano"]), ("cobertura", N[str(ano)], h["cobertura"])]
+            pares += [(f"histórico {a}", S[str(a)] * f.get(str(a), 1), v) for a, v, _ in h["historico"]]
+            for nome, a, b in pares:
+                nh += 1
+                if not perto(a, b):
+                    hubd.append(f"{uf} {nome}: site {a:.2f} x painel {b:.2f}")
+    r.checar("Prefeituras: nº de municípios = IBGE", tot, len(UFS))
+    r.checar("Prefeituras: sem município repetido", rep, len(UFS))
+    r.checar("Prefeituras: toda cidade tem ficha", semarq, sum(UFS.values()))
+    r.checar("Prefeituras: lista = ficha da cidade", det, n)
+    r.checar("Prefeituras: câmara nunca maior que o gasto total", mai, n)
+    r.checar("Prefeituras: nada negativo sem alerta", neg, n)
+    r.checar("Prefeituras: soma das áreas ≥ total", func, n, "AVISO")
+    r.checar("Prefeituras: cobertura, faltas e pendentes fecham", meta_d, len(UFS))
+    r.checar("Dívida das prefeituras: ranking = ficha", div, nd)
+    # o painel roda 3x por dia e os robôs, várias: logo depois de uma coleta a diferença é só de horário
+    r.checar("Painel principal = soma dos sites estaduais (se os robôs coletaram depois do painel, rode mensageiro.py e repita)", hubd, nh, "AVISO")
+    return r.itens
+
+
+def ceara(raiz, _cfg):
+    """O Ceará tem fonte e formato próprios (TCE-CE): lista x ficha da cidade e total x áreas."""
+    r = Registro("contas")
+    d = dados(raiz, "quanto-custa-municipios")
+    R = ler(d / "resumo.json")
+    ix = {c: i for i, c in enumerate(R["campos"])}
+    det, func, n, comuns = [], [], 0, Counter()
+    for m in R["municipios"]:
+        A = ler(d / "m" / f"{m['sim']}.json")["anos"]
+        for a, l in m["anos"].items():
+            x = A.get(a)
+            if x is None:
+                det.append(f"{m['nome']} {a}: sem ficha")
+                continue
+            n += 1
+            org = x.get("orgaos") or {}
+            x = {**x, **{k: org[o]["gasto"] for k, o in (("camara", "camara"), ("gab_prefeito", "prefeito"), ("gab_vice", "vice")) if isinstance(org.get(o), dict) and "gasto" in org[o]}}
+            for k, i in ix.items():
+                if k in x and isinstance(x[k], (int, float)) and isinstance(l[i], (int, float)):
+                    comuns[k] += 1
+                    if not perto(l[i], x[k]):
+                        det.append(f"{m['nome']} {a} {k}: {l[i]} x {x[k]}")
+            if x.get("por_funcao") and x.get("gasto_total") is not None and not perto(sum(x["por_funcao"].values()), x["gasto_total"]):
+                func.append(f"{m['nome']} {a}")
+    r.checar(f"Prefeituras CE: lista = ficha da cidade ({', '.join(comuns)})", det, n)
+    if "gasto_total" not in comuns or "camara" not in comuns:
+        r.add("NAO_VERIFICADO", "Prefeituras CE: gasto total ou câmara não aparece na ficha", list(comuns))
+    r.checar("Prefeituras CE: soma das áreas = gasto total", func, n)
+    return r.itens
+
+
+def demais(raiz, _cfg):
+    r = Registro("contas")
+    # ---------- devedores
+    d = dados(raiz, "quanto-custa-devedores")
+    R = ler(d / "resumo.json")
+    T = R["total"]
+    tol = max(1.0, T[0] * 1e-10)                      # arredondamento de milhões de linhas: centavos por linha
+    ruins = [k for k in ("base", "situacao", "pessoa", "uf", "ajuizado", "ano", "uf_pessoa", "base_situacao")
+             if not (perto(sum(v[0] for v in R[k].values()), T[0], tol) and sum(v[1] for v in R[k].values()) == T[1])]
+    if not perto(sum(f["valor"] for f in R["faixas"]) + R["pessoa"]["pf"][0], T[0], tol):
+        ruins.append("faixas+PF")
+    r.checar("Devedores: cada quadro soma o total", ruins, 9)
+    for b, l in R["receitas"].items():
+        falta = R["base"][b][0] - sum(x[1] for x in l)
+        if falta < -tol or (len(l) < 25 and abs(falta) > tol):
+            r.add("ERRO", f"Devedores: receitas de {b} não somam a base", falta)
+    t10, em = R["top10"], ler(d / "empresas.json")
+    val = lambda q: [l[q["campos"].index("total")] for l in q["linhas"]]
+    i = {c: t10["campos"].index(c) for c in ("total", "sida", "prev", "fgts")}
+    r.checar("Devedores: os 10 maiores estão em ordem e as partes somam",
+             [l[2] for l in t10["linhas"] if abs(l[i["total"]] - l[i["sida"]] - l[i["prev"]] - l[i["fgts"]]) > 3]
+             + (["ordem"] if val(t10) != sorted(val(t10), reverse=True) else []), len(t10["linhas"]))
+    ve = val(em)
+    r.checar("Devedores: lista de empresas em ordem, sem repetição e com o mesmo top 10",
+             (["ordem"] if ve != sorted(ve, reverse=True) else [])
+             + (["repetida"] if len({l[0] for l in em["linhas"]}) != len(ve) else [])
+             + (["top 10 diferente"] if ve[:10] != val(t10) else []), len(ve))
+    pj = R["pessoa"]["pj"][0] if "pj" in R["pessoa"] else T[0] - R["pessoa"]["pf"][0]
+    conc = []
+    for k, pct in R["concentracao"].items():
+        if int(k) <= len(ve):
+            s = sum(ve[:int(k)])
+            if min(abs(100 * s / pj - pct), abs(100 * s / T[0] - pct)) > 0.02:
+                conc.append(f"{k} maiores: {pct}% x {100 * s / pj:.2f}% (empresas) ou {100 * s / T[0]:.2f}% (total)")
+    r.checar("Devedores: concentração recalculada", conc, sum(int(k) <= len(ve) for k in R["concentracao"]))
+    # ---------- dívida pública
+    D = ler(dados(raiz, "quanto-custa-divida") / "divida.json")
+    q, m = D["resumo"], D["mensal"]
+    pares = {"dívida líquida = esferas": (q["dlsp"], sum(q["esferas_dlsp"].values())),
+             "juros = esferas": (q["juros_12m"], sum(q["esferas_juros_12m"].values())),
+             "nominal = juros + primário": (q["nominal_12m"], q["juros_12m"] + q["primario_12m"]),
+             "emitido = mercado + BC": (q["dpmf_emitido"], q["dpmf_mercado"] + q["dpmf_bc"]),
+             "indexadores = 100%": (sum(q["indexadores"].values()), 100),
+             "último mês da dívida bruta": (q["dbgg"], m["dbgg"][m["meses"].index(q["referencia"])]),
+             "% do PIB": (q["dbgg_pib"], 100 * q["dbgg"] / q["pib12"])}
+    r.checar("Dívida pública: contas fecham", [f"{k}: {a} x {b}" for k, (a, b) in pares.items() if abs(a - b) > 0.5], len(pares))
+    r.checar("Dívida pública: séries do mesmo tamanho", [k for k, v in m.items() if isinstance(v, list) and len(v) != len(m["meses"])], len(m))
+    # ---------- índice
+    I = ler(dados(raiz, HUB) / "indice.json")
+    M = I["municipios"]
+    fx = lambda n: "ruim" if n < 50 else "regular" if n < 80 else "boa"
+    r.checar("Índice: nota = soma dos critérios e faixa certa",
+             [f"{x['uf']} {x['nome']}" for x in M if abs(x["nota"] - sum(x["pts"])) > .51 or x["faixa"] != fx(x["nota"])], len(M))
+    C = defaultdict(Counter)
+    for x in M:
+        C[x["uf"]][x["faixa"]] += 1
+        C["todos"][x["faixa"]] += 1
+    r.checar("Índice: resumo por estado", [u for u, v in I["resumo_municipios"].items() if any(v[k] != C[u][k] for k in ("boa", "regular", "ruim"))], len(C))
+    # ---------- incentivos fiscais
+    b = dados(raiz, "isencao-fiscal")
+    S, E, X = ler(b / "resumo.json"), ler(b / "empresas.json"), ler(b / "cruzamento.json")
+    det = {}
+    for f in (b / "det").glob("*.json"):
+        det.update(ler(f))
+    tt = S["total"]
+    ruins = [n for n, v in (("empresas", sum(x[3] for x in E)), ("programas", sum(x[1] for x in S["porPrograma"])), ("anos", sum(x[1] for x in S["porAno"]))) if abs(v - tt) > 5]
+    if len(E) != S["empresas"]:
+        ruins.append("nº de empresas")
+    r.checar("Incentivos: empresas, programas e anos somam o total", ruins, 4)
+    r.checar("Incentivos: ficha = lista", [x[1] for x in E if x[0] not in det or abs(sum(det[x[0]]["p"].values()) - x[3]) > 1 or abs(sum(det[x[0]]["y"].values()) - x[3]) > 1], len(E))
+    dv = [x for x in E if x[6]]
+    r.checar("Incentivos: cruzamento com devedores", [] if len(dv) == X["nComIncentivoEDivida"] and abs(sum(x[6] for x in dv) - X["somaDivida"]) < 5 else ["totais do cruzamento"], len(dv))
+    por = {l[0]: l[em["campos"].index("total")] for l in em["linhas"]}
+    velho = [x[1] for x in dv if re.sub(r"\D", "", x[0])[:8] in por and abs(por[re.sub(r"\D", "", x[0])[:8]] - x[6]) > max(5, x[6] * .001)]
+    r.checar("Incentivos: a dívida mostrada é a mesma do site de devedores", velho, len(dv), "AVISO")
+    # ---------- painel x políticos
+    H = ler(dados(raiz, HUB) / "totais_hub.json")["esferas"]
+    h = {a["ano"]: a["total_corrigido"] for a in ler(dados(raiz, "quanto-custa-deputados") / "historico.json")["anos"]}
+    dif = [f"deputados {a}" for a, v, _ in H["deputados"]["historico"] if not perto(v, h.get(a))]
+    for a, v, _ in H["senadores"]["historico"]:
+        z = ler(dados(raiz, "quanto-custa-senadores") / str(a) / "resumo.json")
+        if not perto(v, z["total"] * z["fator_ipca"]):
+            dif.append(f"senadores {a}")
+    r.checar("Painel principal = deputados e senadores, ano a ano", dif, len(h) * 2, "AVISO")
+    return r.itens

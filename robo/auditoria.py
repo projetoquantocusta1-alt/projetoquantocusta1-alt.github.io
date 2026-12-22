@@ -10,6 +10,7 @@ from pathlib import Path
 from collections import Counter, defaultdict
 
 _ap = argparse.ArgumentParser(); _ap.add_argument("--local", type=Path, default=Path("/home/user"))
+_ap.add_argument("--sem-cpf", action="store_true", help="pula a busca de CPF (a skill auditoria-quanto-custa faz a dela)")
 R = _ap.parse_args().local
 J = lambda p: json.load(open(p, encoding="utf-8"))
 res = []  # (status, nome, detalhe)
@@ -180,15 +181,17 @@ class _Cpf:
         yield from _CPF_ROTULADO.finditer(t); yield from _CPF_PONTUADO.finditer(t)
 cpf = _Cpf()
 achados = []
-for repo in R.glob("quanto-custa-*"):
-    for pasta in ("docs", "dados_brutos"):
-        for p in (repo / pasta).rglob("*"):
-            if p.is_file() and p.suffix in (".json", ".csv", ".html", ".js", ".txt", ".md") and p.stat().st_size < 60_000_000:
-                t = p.read_text("utf-8", "ignore")
-                for m in cpf.finditer(t): achados.append(f"{p.relative_to(R)}: {m.group()[:4]}…")
-for p in (R / "projetoquantocusta1-alt.github.io").rglob("*.json"):
-    for m in cpf.finditer(p.read_text("utf-8", "ignore")): achados.append(str(p))
-chk("Privacidade: nenhum CPF inteiro em dados, páginas e brutos", not achados, f"{len(achados)}: {achados[:5]}")
+if not _ap.parse_args().sem_cpf:
+    for repo in R.glob("quanto-custa-*"):
+        for pasta in ("docs", "dados_brutos"):
+            for p in (repo / pasta).rglob("*"):
+                if p.is_file() and p.suffix in (".json", ".csv", ".html", ".js", ".txt", ".md") and p.stat().st_size < 60_000_000:
+                    t = p.read_text("utf-8", "ignore")
+                    for m in cpf.finditer(t): achados.append(f"{p.relative_to(R)}: {m.group()[:4]}…")
+    for p in (R / "projetoquantocusta1-alt.github.io").rglob("*.json"):
+        for m in cpf.finditer(p.read_text("utf-8", "ignore")): achados.append(str(p))
+if not _ap.parse_args().sem_cpf:
+    chk("Privacidade: nenhum CPF inteiro em dados, páginas e brutos", not achados, f"{len(achados)}: {achados[:5]}")
 
 ok = sum(1 for s, *_ in res if s == "OK"); er = [x for x in res if x[0] == "ERRO"]
 for s, n, d in res:
