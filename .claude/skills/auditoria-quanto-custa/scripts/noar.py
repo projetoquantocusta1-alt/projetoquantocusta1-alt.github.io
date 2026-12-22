@@ -13,7 +13,7 @@ SITE = "https://quantocustaum.com/"
 
 
 def _baixa(u):
-    p = subprocess.run(["curl", "-sSL", "-m", "60", "-w", "\n%{http_code}", u], capture_output=True)
+    p = subprocess.run(["curl", "-sSL", "--retry", "3", "--retry-delay", "3", "-m", "60", "-w", "\n%{http_code}", u], capture_output=True)
     corpo, _, cod = p.stdout.rpartition(b"\n")
     return cod.decode() or "000", corpo
 

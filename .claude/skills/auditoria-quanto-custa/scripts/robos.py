@@ -76,5 +76,9 @@ def rodar(raiz, _cfg):
             s = ler(m).get("status")
             st += [f"{x} {k}: {v}" for k, v in (s.items() if isinstance(s, dict) else []) if isinstance(v, str) and re.search(r"erro|falh|fora do ar", v, re.I)]
     st += [f"painel {k}: {v}" for k, v in (ler(dados(raiz, HUB) / "totais_hub.json").get("status") or {}).items() if v != "ok"]
+    rodando = [x for x in st if "ainda rodando" in x]
+    if rodando:
+        r.add("AVISO", "Painel esperando robô que estava rodando (dispare o Mensageiro de novo)", rodando)
+    st = [x for x in st if x not in rodando]
     r.checar("Nenhuma fonte com erro na última coleta", st, 1 + len(REPOS))
     return r.itens
