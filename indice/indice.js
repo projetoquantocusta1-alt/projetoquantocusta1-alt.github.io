@@ -81,7 +81,8 @@ function fichaMunicipio(k) {
   if (!m) return `<p class="ix-carregando">Nenhuma cidade selecionada.</p>`;
   const P = S.d.pesos.municipios, Q = S.d.perguntas, prova = Object.fromEntries(m.provas.map(([q, t, txt]) => [q, txt]));
   const crit = P.map(([, nome, peso], i) => { const p = m.pts[i], f = p / peso >= 0.8 ? "boa" : p / peso >= 0.5 ? "regular" : "ruim";
-    return `<div class="ix-cr"><span>${esc(nome)}</span>${barra((100 * p) / peso, f)}<span class="v">${nf(p, p % 1 ? 1 : 0)} de ${peso}</span></div>`; }).join("");
+    return `<div class="ix-cr"><span>${esc(nome)}</span>${barra((100 * p) / peso, f)}<span class="v">${nf(p, p % 1 ? 1 : 0)}/${peso}</span></div>`; }).join("")
+    + (m.desc ? `<div class="ix-cr"><span>Desconto por retificação</span><span></span><span class="v">−${m.desc}</span></div>` : "");
   const rot = (r) => r === 1 ? ["bom", "sim"] : r ? ["atencao", "em parte"] : ["ruim", "não"];
   const temas = P.map(([, nome, , txt], t) => `<h4>${esc(nome)}</h4><p class="ix-tema">${esc(txt)}</p><ul>${Q.map((q, i) => { if (q[0] !== t) return ""; const [cls, r] = rot(m.r[i]);
     return `<li><span class="ix-tag ${cls}">${r}</span><b>${esc(q[1])}</b><small>${esc(prova[i] ?? q[2])}</small></li>`; }).join("")}</ul>`).join("");
