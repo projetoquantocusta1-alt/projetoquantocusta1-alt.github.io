@@ -22,7 +22,7 @@ SAIDA = Path(__file__).resolve().parents[1] / "dados" / "ranking_siconfi.json"
 VERIFICACOES = {
     "rreo": "D1_00001", "rreo_prazo": "D1_00006", "dca": "D1_00002", "dca_prazo": "D1_00007", "msc": "D1_00016",
     "despesa": "D4_00002", "receita": "D4_00001", "anexos": "D3_00002", "fpm": "D2_00105",
-    "funcao": "D2_00008", "negativos": "D3_00012", "msc_unicas": "D1_00023",
+    "funcao": "D2_00008", "negativos": "D3_00012", "msc_unicas": "D1_00023", "retificacoes": "D1_00011",
 }
 MINIMO = 5500  # o Ranking cobre 5.568 municípios; menos que isso é arquivo incompleto
 

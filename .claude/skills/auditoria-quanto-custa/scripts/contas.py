@@ -259,7 +259,7 @@ def demais(raiz, _cfg):
     fx = lambda n: "ruim" if n < 50 else "regular" if n < 80 else "boa"
     tema = [q[0] for q in I["perguntas"]]
     r.checar("Índice: nota = respostas da ficha e faixa certa",
-             [f"{x['uf']} {x['nome']}" for x in M if x["nota"] != int(100 * sum(x["r"]) / len(tema) + .5) or x["faixa"] != fx(x["nota"])
+             [f"{x['uf']} {x['nome']}" for x in M if x["nota"] != max(0, int(100 * sum(x["r"]) / len(tema) + .5) - x["desc"]) or x["faixa"] != fx(x["nota"])
               or x["pts"] != [sum(v for v, t in zip(x["r"], tema) if t == k) for k in range(3)]], len(M))
     # as dez respostas do Tesouro, refeitas direto do arquivo do Ranking do Siconfi (ordem das perguntas da ficha)
     K = ler(dados(raiz, HUB) / "ranking_siconfi.json")
@@ -272,6 +272,10 @@ def demais(raiz, _cfg):
         dif += [f"{x['uf']} {x['nome']}: {c}" for i, c in pos.items() if x["r"][i] != conv(l[K["campos"].index(c)] or 0)]
         if {i for i, v in enumerate(x["r"]) if v < 1} != {p[0] for p in x["provas"]}:
             calado.append(f"{x['uf']} {x['nome']}")
+        # desconto por retificação, refeito da nota do Tesouro (dividida por 2 para quem não entregou tudo)
+        q = (l[K["campos"].index("retificacoes")] or 0) * (1 if l[0] >= .999 else 2)
+        if x["desc"] != (2 if .65 < q < .75 else 4 if .55 < q < .65 else 6 if .45 < q < .55 else 0):
+            dif.append(f"{x['uf']} {x['nome']}: desconto {x['desc']} (Tesouro {q})")
     r.checar("Índice: respostas = Ranking do Siconfi", dif, len(M) * len(pos))
     r.checar("Índice: toda resposta que não é 'sim' tem a explicação na ficha", calado, len(M))
     C = defaultdict(Counter)

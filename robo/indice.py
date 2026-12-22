@@ -5,7 +5,8 @@ Gera dados/indice.json com uma nota de 0 a 100 para:
     aqui, a partir dos meses que a Assembleia já publicou);
   - prefeituras: 12 perguntas (frequência, consistência e qualidade das contas). Dez vêm das verificações do Ranking do
     Siconfi, do Tesouro Nacional (dados/ranking_siconfi.json, gerado por robo/ranking_siconfi.py); duas (anos anteriores
-    e gasto da câmara) vêm dos robôs do projeto. Sim = 1, em parte = 0,5, não = 0; nota = pontos / 12 x 100.
+    e gasto da câmara) vêm dos robôs do projeto. Sim = 1, em parte = 0,5, não = 0; nota = pontos / 12 x 100,
+    menos o desconto por retificação (até 2 correções no ano não descontam; 3 ou 4 = 2 pontos; 5 ou 6 = 4; 7 ou mais = 6).
 
 Uso:
     python robo/indice.py                      # lê os dados publicados no GitHub
@@ -26,6 +27,7 @@ from mensageiro import SICONFI, Fonte  # noqa: E402
 RAIZ = Path(__file__).resolve().parents[1]
 SAIDA = RAIZ / "dados" / "indice.json"
 RANKING = RAIZ / "dados" / "ranking_siconfi.json"
+MUDANCAS = RAIZ / "dados" / "retificacoes.json"
 ASSEMBLEIAS = Path(__file__).resolve().parent / "indice_assembleias.json"
 INICIO = 2017  # primeiro ano com dados municipais nos dois estados
 
@@ -129,6 +131,17 @@ def resposta(v: float | None) -> float:
     return 0.0 if v is None else 1.0 if v >= 0.999 else 0.5 if v >= 0.499 else 0.0
 
 
+# nota do Tesouro para a quantidade de retificações dos relatórios bimestrais -> (quantas, pontos a menos)
+RETIFICACOES = {1.0: ("nenhuma", 0), 0.8: ("1 ou 2", 0), 0.7: ("3 ou 4", 2), 0.6: ("5 ou 6", 4), 0.5: ("7 ou mais", 6)}
+
+
+def retificacoes(v: dict) -> tuple[str | None, int]:
+    """Quem não entregou todos os relatórios tem essa nota dividida por 2 pelo Tesouro; aqui desfazemos a divisão, porque a
+    falta de entrega já pesa em outras perguntas."""
+    x = v["retificacoes"] or 0
+    return RETIFICACOES.get(round(x * (2 if (v["rreo"] or 0) < 0.999 else 1), 2), (None, 0))
+
+
 def respostas(rk: dict, v: dict, faltam: list[int], parciais: list[int], anos: list[int], camara_ruim: list[int], presentes: list[int]) -> tuple[list, list]:
     """As 12 respostas e a explicação das que não foram 'sim'. Quando falta o documento, o texto diz isso: a cidade não
     é acusada de número errado sem que o Tesouro tenha podido comparar."""
@@ -169,10 +182,12 @@ def cidade(uf: str, nome: str, id_, ibge, rk: dict, **k) -> dict | None:
     l = rk["municipios"].get(str(ibge))
     if not l:
         return None
-    R, provas = respostas(rk, dict(zip(rk["campos"], l)), **k)
+    v = dict(zip(rk["campos"], l))
+    R, provas = respostas(rk, v, **k)
+    quantas, desc = retificacoes(v)
     pts = [sum(r for r, q in zip(R, PERGUNTAS) if q[0] == t) for t in range(3)]
-    nota = int(100 * sum(R) / len(R) + 0.5)
-    return {"uf": uf, "nome": nome, "id": id_, "nota": nota, "faixa": faixa(nota), "pts": pts, "r": R, "provas": provas}
+    nota = max(0, int(100 * sum(R) / len(R) + 0.5) - desc)
+    return {"uf": uf, "nome": nome, "id": id_, "nota": nota, "faixa": faixa(nota), "pts": pts, "r": R, "ret": quantas, "desc": desc, "provas": provas}
 
 
 def municipios_ce(fm: Fonte, rk: dict) -> list[dict]:
@@ -248,6 +263,11 @@ def montar(local: Path | None = None, hoje: date | None = None) -> dict:
             conf[u] = n
         ms += municipios_siconfi(Fonte(f"quanto-custa-municipios-{u.lower()}", local), ano, u, rk)
     ms.sort(key=lambda m: (m["nota"], m["nome"]))
+    mud = (json.loads(MUDANCAS.read_text("utf-8")) if MUDANCAS.exists() else {}).get("anos", {}).get(str(rk["exercicio"]), {}).get("mudancas", [])
+    chave = {(uf, ibge): [data, antes, depois] for ibge, uf, _, data, antes, depois, _ in mud}      # fica a mais recente
+    for m in ms:
+        if (m["uf"], str(m["id"])) in chave:
+            m["mud"] = chave[m["uf"], str(m["id"])]
     sub = {"ex": rk["exercicio"], "ant": rk["exercicio"] - 1, "ini": INICIO}
     perguntas = [[q[0], q[1].format(**sub), q[2].format(**sub), round(100 * sum(m["r"][i] == 1 for m in ms) / max(1, len(ms)))]
                  for i, q in enumerate(PERGUNTAS)]

@@ -85,10 +85,12 @@ function fichaMunicipio(k) {
   const rot = (r) => r === 1 ? ["bom", "sim"] : r ? ["atencao", "em parte"] : ["ruim", "não"];
   const temas = P.map(([, nome, , txt], t) => `<h4>${esc(nome)}</h4><p class="ix-tema">${esc(txt)}</p><ul>${Q.map((q, i) => { if (q[0] !== t) return ""; const [cls, r] = rot(m.r[i]);
     return `<li><span class="ix-tag ${cls}">${r}</span><b>${esc(q[1])}</b><small>${esc(prova[i] ?? q[2])}</small></li>`; }).join("")}</ul>`).join("");
+  const ex = S.d.ranking.exercicio, corte = esc(S.d.ranking.corte);
+  const ret = m.ret == null ? "" : `<h4>Correções</h4><p class="ix-tema">Quantas vezes os relatórios bimestrais foram refeitos?</p><ul><li><span class="ix-tag ${m.desc ? "atencao" : "fora"}">${m.desc ? `−${m.desc}` : "0"}</span><b>${m.ret === "nenhuma" ? "Nenhuma retificação" : `${m.ret} retificações`} em ${ex}</b><small>${m.desc ? `Desconto de ${m.desc} pontos na nota.` : "Sem desconto na nota: até duas correções não tiram pontos."} Contagem do Tesouro até ${corte}.</small></li>${m.mud ? `<li><span class="ix-tag fora">valor</span><b>O gasto de ${ex} mudou depois que guardamos o valor</b><small>De R$ ${nf(m.mud[1], 2)} para R$ ${nf(m.mud[2], 2)} (${m.mud[2] > m.mud[1] ? "+" : "−"}${nf(Math.abs(100 * (m.mud[2] / m.mud[1] - 1)), 2)}%), no relatório entregue em ${dataBR(m.mud[0])}. Não muda a nota.</small></li>` : ""}</ul>`;
   const link = `${SITE}quanto-custa-municipios/${m.uf === "CE" ? "" : `?uf=${m.uf.toLowerCase()}`}#municipio/${m.id}`;
   return `<div class="ix-f-cab">${circ(m.nota, m.faixa)}<div><h3>${esc(m.nome)} · ${m.uf}</h3><p>${FX[m.faixa][0].toUpperCase() + FX[m.faixa].slice(1)} · contas de ${S.d.ranking.exercicio}, como estavam no Tesouro em ${esc(S.d.ranking.corte)}</p></div></div>
     <div class="ix-crit">${crit}</div>
-    <div class="ix-prov ix-perg">${temas}</div>
+    <div class="ix-prov ix-perg">${temas}${ret}</div>
     <div class="ix-f-links"><a href="${link}">Ver os gastos da cidade →</a><a href="${esc(S.d.ranking.fonte)}" rel="noopener">Fonte: Tesouro Nacional →</a></div>`;
 }
 
@@ -107,10 +109,11 @@ function como() {
     "Quando falta um documento, não dá para comparar os números. A resposta vale zero, mas a ficha diz que faltou o documento, e não que o número está errado. Por isso, quem não entrega a declaração anual perde pontos em mais de uma pergunta.",
     "As contas são preenchidas pela própria prefeitura. Números iguais em dois documentos mostram coerência, mas não provam que o valor é verdadeiro. Uma diferença também não prova irregularidade: pode ser erro de preenchimento, e às vezes é de centavos.",
     "A nota não avalia se o gasto foi bom ou honesto, nem o portal de transparência da cidade. Acessibilidade e facilidade de achar a informação ainda serão medidas.",
+    "Corrigir um erro é bom, por isso as duas primeiras correções não descontam. O desconto é para relatórios refeitos muitas vezes. Ele conta quantas correções houve, e não o tamanho de cada uma: o robô começou a guardar as mudanças de valor em dezembro de 2026.",
     "Município novo, sem ranking do Tesouro, fica sem nota.",
   ];
   return `<h2>Como a nota é feita</h2>
-    <p>${ass ? "Oito critérios, que somam 100 pontos. Cada ponto perdido tem uma prova escrita na ficha. A Assembleia pode corrigir o problema, e a nota sobe na revisão seguinte." : `São 12 perguntas, quatro em cada tema, todas com o mesmo peso. "Sim" vale 1 ponto; "em parte" (metade ou mais) vale meio; "não" vale zero. A nota é a soma dos pontos, transformada numa escala de 0 a 100.`}</p>
+    <p>${ass ? "Oito critérios, que somam 100 pontos. Cada ponto perdido tem uma prova escrita na ficha. A Assembleia pode corrigir o problema, e a nota sobe na revisão seguinte." : `São 12 perguntas, quatro em cada tema, todas com o mesmo peso. "Sim" vale 1 ponto; "em parte" (metade ou mais) vale meio; "não" vale zero. A nota é a soma dos pontos, transformada numa escala de 0 a 100. Depois sai o desconto por retificação: até duas correções nos relatórios bimestrais do ano não tiram nada; 3 ou 4 tiram 2 pontos; 5 ou 6 tiram 4; 7 ou mais tiram 6.`}</p>
     ${ass ? `<div class="ix-pesos">${pesos}</div>` : D.pesos.municipios.map(([, nome, , txt], t) => `<div class="ix-tq"><h3>${esc(nome)}</h3><p>${esc(txt)}</p>${D.perguntas.filter((q) => q[0] === t).map((q) => `<div class="ix-cr"><span>${esc(q[1])}</span>${barra(q[3], "boa")}<span class="v">${q[3]}%</span></div>`).join("")}</div>`).join("") + `<p class="ix-tq-rod">A porcentagem mostra quantas das ${nf(D.municipios.length)} cidades responderam "sim".</p>`}
     <div class="ix-limites"><h3>Limites desta prévia</h3><ul>${limites.map((t) => `<li>${t}</li>`).join("")}</ul></div>`;
 }

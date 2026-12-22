@@ -77,7 +77,8 @@ Os 18 estados SICONFI: BA, PE, PB, RN, MA, PI, AL, SE (Nordeste) + GO, MT, MS (C
 - **Índice de Transparência e Governança** (`/indice/`, prévia): nota 0–100 por órgão (Assembleias: critérios em
   `robo/indice_assembleias.json`; prefeituras: 12 perguntas em 3 temas — frequência, consistência, qualidade —
   com pesos iguais; dez vêm do Ranking do Siconfi/Tesouro, `robo/ranking_siconfi.py` → `dados/ranking_siconfi.json`, anual; duas dos nossos
-  robôs). Falta de documento vale zero, mas o texto da ficha nunca diz "diferença" nesse caso. Portais das cidades: ainda não avaliados (issues).
+  robôs). Desconto por retificação: até 2 = 0; 3–4 = 2; 5–6 = 4; 7+ = 6 pontos. `robo/retificacoes.py` (`retificacoes.yml`, 17:19 UTC)
+  guarda em `dados/retificacoes.json` quanto o gasto mudou quando a data de entrega muda (só informa, não pesa na nota). Falta de documento vale zero, mas o texto da ficha nunca diz "diferença" nesse caso. Portais das cidades: ainda não avaliados (issues).
 
 ## 5. Regra de publicação de um estado SICONFI
 
