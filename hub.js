@@ -164,7 +164,7 @@ function pendencias(T) {
       vis.map((i) => `<li><span class="uf">${esc(i.uf)}</span><span class="cid">${esc(i.cidades.join(" · "))}<small>${esc(i.desc)}</small></span><span class="st ${cls}">${esc(i.etq)}</span></li>`).join("")}</ul>${
       resto > 0 ? `<button type="button" class="pend-mais" data-pend-mais="${g}">mostrar mais ${nf(resto)} ↓</button>` : ""}</div>`;
   }).join("");
-  el.innerHTML = `<div class="p-cab"><h3>Quem não prestou contas em ${P.ano}</h3><p>Cidades que não enviaram as contas ao tribunal de contas ou ao Tesouro, ou cujos números não fecham. A obrigação de informar é de cada prefeitura e câmara.</p></div>
+  el.innerHTML = `<div class="p-cab"><h3>Quem não prestou contas em ${P.ano}</h3><p>Cidades que não enviaram as contas ao tribunal de contas ou ao Tesouro, ou cujos números não fecham. A obrigação de informar é de cada prefeitura e câmara.${P.em_conferencia ? ` Outras ${nf(P.em_conferencia)} prefeituras ainda estão em conferência no Tesouro e não aparecem aqui: isso não quer dizer que deixaram de entregar.` : ""}</p></div>
     <div class="abas">${abas}</div><div class="grupos">${grupos}</div>
     <div class="p-rod">Atualizado todo dia pelos robôs · fontes: Tribunal de Contas do Ceará e Tesouro Nacional · lista completa, ano a ano: ${ufs.map((u) => `<a href="${SITES.mun}${u === "CE" ? "#camaras" : `?uf=${u.toLowerCase()}#metodo`}">${NOME[u] || u}</a>`).join(" · ")} · nota de cada cidade: <a href="https://quantocustaum.com/indice/?aba=cidades">Índice de Governança</a></div>`;
   el.querySelectorAll("[data-pend-uf]").forEach((b) => (b.onclick = () => { PEND_UF = b.dataset.pendUf; PEND_ABERTO.clear(); pendencias(T); }));

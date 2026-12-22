@@ -175,6 +175,10 @@ def municipios_ce(fm: Fonte, ano: int) -> list[dict]:
     return out
 
 
+def em_conferencia(meta: dict, ano: int) -> set[str]:
+    return {n for a, l in (meta.get("pendentes") or {}).items() if INICIO <= int(a) <= ano for n in l}
+
+
 def municipios_siconfi(fb: Fonte, ano: int, uf: str) -> list[dict]:
     r, meta = fb.get("resumo.json") or {}, fb.get("meta.json") or {}
     if not r.get("municipios"):
@@ -183,14 +187,17 @@ def municipios_siconfi(fb: Fonte, ano: int, uf: str) -> list[dict]:
     # na lista de quem não prestou contas), mesmo que a cobertura seja baixa (ex.: RN)
     total = meta.get("total_municipios") or len(r["municipios"])
     cob = (meta.get("cobertura") or {}).get(str(ano - 1), 0)
-    fal = len((meta.get("faltas") or {}).get(str(ano - 1), []))
+    fal = sum(len((meta.get(k) or {}).get(str(ano - 1), [])) for k in ("faltas", "pendentes"))
     if cob + fal < 0.98 * total:
         return []
     ix = {k: i for i, k in enumerate(r["campos"])}
     v = lambda l, k: l[ix[k]] if k in ix and ix[k] < len(l) else None  # noqa: E731
+    pend = em_conferencia(meta, ano)      # sem nota até o robô conferir todos os anos no registro de entregas do Tesouro
     esperado = int((meta.get("periodo_mais_comum") or {}).get(str(ano)) or 6)
     out = []
     for m in r["municipios"]:
+        if m["nome"] in pend:
+            continue
         A = m["anos"]
         provas = []
         l = A.get(str(ano))
@@ -219,7 +226,7 @@ def municipios_siconfi(fb: Fonte, ano: int, uf: str) -> list[dict]:
         parcial = [a for a in fechados if str(a) in A and int(v(A[str(a)], "periodo") or 0) < 6]
         p3 = 30 * (1 - (len(falta) + 0.5 * len(parcial)) / len(fechados))
         if falta:
-            provas.append(["ruim", f"Anos sem relatório entregue ao Tesouro: {lista(falta)}."])
+            provas.append(["ruim", f"Anos sem o relatório completo entregue ao Tesouro: {lista(falta)}."])
         if parcial:
             provas.append(["atencao", f"Anos entregues só em parte (sem o último bimestre): {lista(parcial)}."])
         if not (falta or parcial):
@@ -247,14 +254,18 @@ def montar(local: Path | None = None, hoje: date | None = None) -> dict:
     fe = Fonte("quanto-custa-deputados-estaduais", local)
     fm = Fonte("quanto-custa-municipios", local)
     ms = municipios_ce(fm, ano)
+    conf = {}
     for u in SICONFI:
+        n = len(em_conferencia(Fonte(f"quanto-custa-municipios-{u.lower()}", local).get("meta.json") or {}, ano))
+        if n:
+            conf[u] = n
         ms += municipios_siconfi(Fonte(f"quanto-custa-municipios-{u.lower()}", local), ano, u)
     ms.sort(key=lambda m: (m["nota"], m["nome"]))
     return {
         "gerado_em": datetime.now(timezone.utc).isoformat(timespec="minutes"), "ano": ano, "inicio": INICIO,
         "pesos": {"assembleias": [list(p) for p in PESOS_ASSEMBLEIA], "municipios": [list(p) for p in PESOS_MUNICIPIO]},
         "assembleias": assembleias(fe, hoje),
-        "municipios": ms, "resumo_municipios": resumo(ms),
+        "municipios": ms, "resumo_municipios": resumo(ms), "em_conferencia": conf,
         "fontes": {"CE": "Tribunal de Contas do Estado do Ceará (TCE-CE)", **{u: "Tesouro Nacional (SICONFI), RREO" for u in SICONFI}},
         "nomes_uf": {"CE": "Ceará", **SICONFI},
     }

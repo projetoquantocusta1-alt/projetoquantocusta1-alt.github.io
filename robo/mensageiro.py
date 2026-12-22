@@ -289,7 +289,7 @@ def municipios_siconfi(f: Fonte, ano: int, mes_atual: int, uf: str) -> dict:
     # entraram na lista de quem não prestou contas). Não exige 90% de cobertura — há estados, como o RN, em que
     # metade dos municípios realmente não envia o relatório ao Tesouro, e isso é o retrato real, não coleta parcial.
     cob_ant = (meta.get("cobertura") or {}).get(str(ano - 1), 0)
-    fal_ant = len((meta.get("faltas") or {}).get(str(ano - 1), []))
+    fal_ant = sum(len((meta.get(k) or {}).get(str(ano - 1), [])) for k in ("faltas", "pendentes"))
     if cob_ant + fal_ant < 0.98 * total_mun:
         raise RuntimeError("primeira coleta em andamento")
     atual = por_ano.get(str(ano), {"camara": 0.0, "n": 0, "per": []})
@@ -304,7 +304,8 @@ def municipios_siconfi(f: Fonte, ano: int, mes_atual: int, uf: str) -> dict:
     return {
         "uf": uf, "ano": ano, "cobertura": atual["n"], "total_municipios": total_mun, "anos_completos": completos,
         "registrado_ano": r2(ja), "liquidado_ano": r2(liq_ano), "total_ano": cont["ja"], "contador": cont,
-        "bimestre": per[0][0] if per else None, "faltas_ano": (meta.get("faltas") or {}).get(str(ano), []), "alertas_ano": [x[0] for x in (meta.get("alertas_camara") or {}).get(str(ano), [])],
+        "bimestre": per[0][0] if per else None, "faltas_ano": (meta.get("faltas") or {}).get(str(ano), []),
+        "pendentes_ano": len((meta.get("pendentes") or {}).get(str(ano), [])), "alertas_ano": [x[0] for x in (meta.get("alertas_camara") or {}).get(str(ano), [])],
         "alertas_tipo": [[x[0], x[1]] for x in (meta.get("alertas_camara") or {}).get(str(ano), [])],
         # há quantos anos seguidos (até o atual) cada prefeitura que faltou não entrega o relatório
         "faltas_seguidas": {n: sum(1 for _ in __import__("itertools").takewhile(lambda a: n in (meta.get("faltas") or {}).get(str(a), []), range(ano, 2000, -1)))
@@ -358,7 +359,7 @@ def pendencias(es: dict, ano: int) -> dict:
         if l:
             itens.append({"grupo": "anterior", "uf": "CE", "cidades": [tit(n) for n in l],
                           "desc": f"sem dados de {a} no TCE-CE (o robô procura todo dia)", "etq": str(a)})
-    return {"ano": ano, "itens": itens, "total": sum(len(i["cidades"]) for i in itens),
+    return {"ano": ano, "itens": itens, "em_conferencia": sum(b.get("pendentes_ano") or 0 for _, b in sic), "total": sum(len(i["cidades"]) for i in itens),
             "nomes": {"CE": "Ceará", **{u: SICONFI[u] for u, _ in sic}}}
 
 

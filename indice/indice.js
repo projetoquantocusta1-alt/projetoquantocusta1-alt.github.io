@@ -58,7 +58,8 @@ const chave = (m) => `${m.uf}-${m.id}`;
 
 function listaMunicipios() {
   const R = S.d.resumo_municipios[S.uf || "todos"] || {};
-  const ms = filtrados();
+  const ms = filtrados(), C = S.d.em_conferencia || {};
+  const conf = S.uf ? C[S.uf] || 0 : Object.values(C).reduce((s, n) => s + n, 0);
   const linhas = ms.slice(0, S.limite).map((m, i) => `<tr data-id="${chave(m)}" class="${S.sel === chave(m) ? "ativo" : ""}" tabindex="0"><td class="ix-pos">${S.ordem === "nome" ? "" : i + 1}</td>
     <td class="ix-org"><b>${esc(m.nome)}</b><small>${esc(NOME_UF[m.uf])}</small></td>
     <td><div class="ix-nota">${barra(m.nota, m.faixa)}<span class="ix-num">${m.nota}</span></div></td>
@@ -66,10 +67,11 @@ function listaMunicipios() {
   return `<div class="ix-cab"><h2>Prefeituras e câmaras${S.uf ? " · " + NOME_UF[S.uf] : ""}</h2><span>prestação de contas aos órgãos de controle</span></div>
     <div class="ix-resumo"><div><small>cidades</small><b>${nf(R.n)}</b></div><div><small>nota média</small><b>${R.media ?? "—"}</b></div>
       <div><small>regular</small><b style="color:#8a5a12">${nf(R.regular)}</b></div><div><small>ruim</small><b style="color:#8a2a22">${nf(R.ruim)}</b></div></div>
+    ${conf ? `<p class="ix-nota-rod"><b>${nf(conf)} cidades estão com a nota suspensa.</b> O robô está conferindo de novo, no registro de entregas do Tesouro, se elas entregaram os relatórios. Elas voltam à lista assim que a conferência terminar.</p>` : ""}
     ${legenda()}
     <div class="ix-ferr"><input id="m-busca" type="search" placeholder="Procurar cidade" value="${esc(S.busca)}" aria-label="Procurar cidade">
       <select id="m-ordem" aria-label="Ordem"><option value="pior"${S.ordem === "pior" ? " selected" : ""}>Piores notas primeiro</option><option value="melhor"${S.ordem === "melhor" ? " selected" : ""}>Melhores notas primeiro</option><option value="nome"${S.ordem === "nome" ? " selected" : ""}>Ordem alfabética</option></select></div>
-    ${ms.length ? `<table><thead><tr><th>#</th><th>Cidade</th><th>Nota</th><th class="ix-col-fx">Faixa</th></tr></thead><tbody>${linhas}</tbody></table>` : `<p class="ix-nota-rod">Nenhuma cidade com esse nome.</p>`}
+    ${ms.length ? `<table><thead><tr><th>#</th><th>Cidade</th><th>Nota</th><th class="ix-col-fx">Faixa</th></tr></thead><tbody>${linhas}</tbody></table>` : `<p class="ix-nota-rod">Nenhuma cidade com esse nome${conf ? " (ela pode estar com a nota suspensa)" : ""}.</p>`}
     ${ms.length > S.limite ? `<button type="button" class="ix-mais" id="m-mais">Mostrar mais ${nf(Math.min(50, ms.length - S.limite))} (de ${nf(ms.length)})</button>` : ""}
     <p class="ix-nota-rod">Nas cidades, a nota mede só a <b>prestação de contas</b> ao tribunal de contas (Ceará) ou ao Tesouro Nacional (outros estados). O portal de transparência de cada prefeitura ainda não é avaliado: veja "Limites desta prévia", abaixo.</p>`;
 }
