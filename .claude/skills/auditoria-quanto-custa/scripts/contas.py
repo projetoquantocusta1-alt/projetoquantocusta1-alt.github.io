@@ -257,8 +257,23 @@ def demais(raiz, _cfg):
     I = ler(dados(raiz, HUB) / "indice.json")
     M = I["municipios"]
     fx = lambda n: "ruim" if n < 50 else "regular" if n < 80 else "boa"
-    r.checar("Índice: nota = soma dos critérios e faixa certa",
-             [f"{x['uf']} {x['nome']}" for x in M if abs(x["nota"] - sum(x["pts"])) > .51 or x["faixa"] != fx(x["nota"])], len(M))
+    tema = [q[0] for q in I["perguntas"]]
+    r.checar("Índice: nota = respostas da ficha e faixa certa",
+             [f"{x['uf']} {x['nome']}" for x in M if x["nota"] != int(100 * sum(x["r"]) / len(tema) + .5) or x["faixa"] != fx(x["nota"])
+              or x["pts"] != [sum(v for v, t in zip(x["r"], tema) if t == k) for k in range(3)]], len(M))
+    # as dez respostas do Tesouro, refeitas direto do arquivo do Ranking do Siconfi (ordem das perguntas da ficha)
+    K = ler(dados(raiz, HUB) / "ranking_siconfi.json")
+    pos = {0: "rreo", 1: "rreo_prazo", 2: "dca_prazo", 4: "despesa", 5: "receita", 6: "anexos", 7: "fpm", 8: "funcao", 9: "negativos", 10: "msc_unicas"}
+    ibge = {m["sim"]: m["ibge"] for m in ler(dados(raiz, "quanto-custa-municipios") / "resumo.json")["municipios"]}
+    conv = lambda v: 1 if v >= .999 else .5 if v >= .499 else 0
+    dif, calado = [], []
+    for x in M:
+        l = K["municipios"][str(ibge[x["id"]] if x["uf"] == "CE" else x["id"])]
+        dif += [f"{x['uf']} {x['nome']}: {c}" for i, c in pos.items() if x["r"][i] != conv(l[K["campos"].index(c)] or 0)]
+        if {i for i, v in enumerate(x["r"]) if v < 1} != {p[0] for p in x["provas"]}:
+            calado.append(f"{x['uf']} {x['nome']}")
+    r.checar("Índice: respostas = Ranking do Siconfi", dif, len(M) * len(pos))
+    r.checar("Índice: toda resposta que não é 'sim' tem a explicação na ficha", calado, len(M))
     C = defaultdict(Counter)
     for x in M:
         C[x["uf"]][x["faixa"]] += 1

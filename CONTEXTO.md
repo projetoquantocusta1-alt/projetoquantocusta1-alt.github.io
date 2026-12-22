@@ -75,7 +75,9 @@ Os 18 estados SICONFI: BA, PE, PB, RN, MA, PI, AL, SE (Nordeste) + GO, MT, MS (C
   - **RN (ALRN):** API com token que o portal embute no código público; `coletor/alrn.py` **lê o token do site a cada run**.
   - **MG (ALMG):** verba indenizatória nota a nota do portal `almg.gov.br` (não da API); sem folha (subsídio = teto constitucional).
 - **Índice de Transparência e Governança** (`/indice/`, prévia): nota 0–100 por órgão (Assembleias: critérios em
-  `robo/indice_assembleias.json`; prefeituras: 3 critérios automáticos).
+  `robo/indice_assembleias.json`; prefeituras: 12 perguntas em 3 temas — frequência, consistência, qualidade —
+  com pesos iguais; dez vêm do Ranking do Siconfi/Tesouro, `robo/ranking_siconfi.py` → `dados/ranking_siconfi.json`, anual; duas dos nossos
+  robôs). Falta de documento vale zero, mas o texto da ficha nunca diz "diferença" nesse caso. Portais das cidades: ainda não avaliados (issues).
 
 ## 5. Regra de publicação de um estado SICONFI
 

@@ -64,7 +64,7 @@ function listaMunicipios() {
     <td class="ix-org"><b>${esc(m.nome)}</b><small>${esc(NOME_UF[m.uf])}</small></td>
     <td><div class="ix-nota">${barra(m.nota, m.faixa)}<span class="ix-num">${m.nota}</span></div></td>
     <td class="ix-col-fx"><span class="ix-fx ${m.faixa}">${FX[m.faixa]}</span></td></tr>`).join("");
-  return `<div class="ix-cab"><h2>Prefeituras e câmaras${S.uf ? " · " + NOME_UF[S.uf] : ""}</h2><span>prestação de contas aos órgãos de controle</span></div>
+  return `<div class="ix-cab"><h2>Prefeituras e câmaras${S.uf ? " · " + NOME_UF[S.uf] : ""}</h2><span>12 perguntas sobre as contas</span></div>
     <div class="ix-resumo"><div><small>cidades</small><b>${nf(R.n)}</b></div><div><small>nota média</small><b>${R.media ?? "—"}</b></div>
       <div><small>regular</small><b style="color:#8a5a12">${nf(R.regular)}</b></div><div><small>ruim</small><b style="color:#8a2a22">${nf(R.ruim)}</b></div></div>
     ${conf ? `<p class="ix-nota-rod"><b>${nf(conf)} cidades estão com a nota suspensa.</b> O robô está conferindo de novo, no registro de entregas do Tesouro, se elas entregaram os relatórios. Elas voltam à lista assim que a conferência terminar.</p>` : ""}
@@ -73,22 +73,23 @@ function listaMunicipios() {
       <select id="m-ordem" aria-label="Ordem"><option value="pior"${S.ordem === "pior" ? " selected" : ""}>Piores notas primeiro</option><option value="melhor"${S.ordem === "melhor" ? " selected" : ""}>Melhores notas primeiro</option><option value="nome"${S.ordem === "nome" ? " selected" : ""}>Ordem alfabética</option></select></div>
     ${ms.length ? `<table><thead><tr><th>#</th><th>Cidade</th><th>Nota</th><th class="ix-col-fx">Faixa</th></tr></thead><tbody>${linhas}</tbody></table>` : `<p class="ix-nota-rod">Nenhuma cidade com esse nome${conf ? " (ela pode estar com a nota suspensa)" : ""}.</p>`}
     ${ms.length > S.limite ? `<button type="button" class="ix-mais" id="m-mais">Mostrar mais ${nf(Math.min(50, ms.length - S.limite))} (de ${nf(ms.length)})</button>` : ""}
-    <p class="ix-nota-rod">Nas cidades, a nota mede só a <b>prestação de contas</b> ao tribunal de contas (Ceará) ou ao Tesouro Nacional (outros estados). O portal de transparência de cada prefeitura ainda não é avaliado: veja "Limites desta prévia", abaixo.</p>`;
+    <p class="ix-nota-rod">A nota mede as <b>contas</b> que a prefeitura entrega ao Tesouro Nacional. O portal de transparência de cada cidade ainda não é avaliado, e a nota não diz se o gasto foi bom ou honesto.</p>`;
 }
 
 function fichaMunicipio(k) {
   const m = S.d.municipios.find((x) => chave(x) === k) || filtrados()[0];
   if (!m) return `<p class="ix-carregando">Nenhuma cidade selecionada.</p>`;
-  const P = S.d.pesos.municipios;
-  const crit = P.map(([c, nome, peso], i) => { const p = m.pts[i], f = p / peso >= 0.8 ? "boa" : p / peso >= 0.5 ? "regular" : "ruim";
-    return `<div class="ix-cr"><span>${esc(nome)} <span class="peso">· peso ${peso}</span></span>${barra((100 * p) / peso, f)}<span class="v">${nf(p, p % 1 ? 1 : 0)}/${peso}</span></div>`; }).join("");
-  const rot = { ruim: "ruim", atencao: "atenção", bom: "bom" };
-  const provas = m.provas.map(([t, txt]) => `<li><span class="ix-tag ${t}">${rot[t]}</span>${esc(txt)}</li>`).join("");
-  const link = m.uf === "CE" ? `${SITE}quanto-custa-municipios/#municipio/${m.id}` : `${SITE}quanto-custa-municipios/?uf=ba#municipio/${m.id}`;
-  return `<div class="ix-f-cab">${circ(m.nota, m.faixa)}<div><h3>${esc(m.nome)} · ${m.uf}</h3><p>${FX[m.faixa][0].toUpperCase() + FX[m.faixa].slice(1)} · fonte: ${esc(S.d.fontes[m.uf])} · recalculada todo dia</p></div></div>
+  const P = S.d.pesos.municipios, Q = S.d.perguntas, prova = Object.fromEntries(m.provas.map(([q, t, txt]) => [q, txt]));
+  const crit = P.map(([, nome, peso], i) => { const p = m.pts[i], f = p / peso >= 0.8 ? "boa" : p / peso >= 0.5 ? "regular" : "ruim";
+    return `<div class="ix-cr"><span>${esc(nome)}</span>${barra((100 * p) / peso, f)}<span class="v">${nf(p, p % 1 ? 1 : 0)} de ${peso}</span></div>`; }).join("");
+  const rot = (r) => r === 1 ? ["bom", "sim"] : r ? ["atencao", "em parte"] : ["ruim", "não"];
+  const temas = P.map(([, nome, , txt], t) => `<h4>${esc(nome)}</h4><p class="ix-tema">${esc(txt)}</p><ul>${Q.map((q, i) => { if (q[0] !== t) return ""; const [cls, r] = rot(m.r[i]);
+    return `<li><span class="ix-tag ${cls}">${r}</span><b>${esc(q[1])}</b><small>${esc(prova[i] ?? q[2])}</small></li>`; }).join("")}</ul>`).join("");
+  const link = `${SITE}quanto-custa-municipios/${m.uf === "CE" ? "" : `?uf=${m.uf.toLowerCase()}`}#municipio/${m.id}`;
+  return `<div class="ix-f-cab">${circ(m.nota, m.faixa)}<div><h3>${esc(m.nome)} · ${m.uf}</h3><p>${FX[m.faixa][0].toUpperCase() + FX[m.faixa].slice(1)} · contas de ${S.d.ranking.exercicio}, como estavam no Tesouro em ${esc(S.d.ranking.corte)}</p></div></div>
     <div class="ix-crit">${crit}</div>
-    <div class="ix-prov"><h4>As provas</h4><ul>${provas}</ul></div>
-    <div class="ix-f-links"><a href="${link}">Ver os gastos da cidade →</a></div>`;
+    <div class="ix-prov ix-perg">${temas}</div>
+    <div class="ix-f-links"><a href="${link}">Ver os gastos da cidade →</a><a href="${esc(S.d.ranking.fonte)}" rel="noopener">Fonte: Tesouro Nacional →</a></div>`;
 }
 
 // ------------------------------------------------------------------ como a nota é feita
@@ -101,16 +102,16 @@ function como() {
     "Um critério que ainda não deu para verificar fica fora da conta (aparece como \"fora\"), e a nota é calculada sobre os outros, na mesma proporção.",
     "Os pontos de cada critério vêm das dificuldades reais que o robô encontrou e estão escritos nas provas. Só a pontualidade é recalculada sozinha todo dia; os outros critérios são revistos quando a Assembleia muda o site.",
   ] : [
-    `A nota das cidades mede só a prestação de contas aos órgãos de controle: no Ceará, os balancetes e as notas de empenho enviados ao TCE-CE; nos outros estados, o relatório bimestral (RREO) entregue ao Tesouro Nacional. É o que os robôs conseguem conferir em todas as cidades.`,
-    "O portal de transparência de cada prefeitura e de cada câmara ainda não é avaliado (são centenas de sites, cada um de um jeito). Por isso a maioria das cidades tem nota alta: entregar as contas é obrigação, e quase todas cumprem. Nota alta aqui não quer dizer que o portal da cidade é bom.",
-    `"Entrega no prazo" compara cada cidade com a maioria: no Ceará, com o mês que a maioria já tem no TCE-CE; nos outros estados, com o bimestre que a maioria já entregou ao Tesouro. Assim a nota não cai só porque o tribunal ou o Tesouro ainda não publicou o período.`,
-    "O Ceará é avaliado pelo tribunal de contas (TCE-CE); os outros estados, pelo Tesouro Nacional. Como as fontes são diferentes, compare cidades do mesmo estado.",
-    `No Ceará, só contam diferenças entre as notas de empenho e o balancete da câmara acima de 1% do gasto do ano; diferenças menores costumam ser arredondamento ou lançamento de fim de mês.`,
-    `Fora do Ceará, prefeitura e câmara são avaliadas juntas: o relatório ao Tesouro é um só, entregue pela prefeitura, e já traz o gasto da câmara.`,
+    `Dez perguntas usam as verificações do Ranking do Siconfi, do Tesouro Nacional, sobre as contas de ${D.ranking.exercicio}. Duas (anos anteriores e gasto da câmara) vêm dos robôs do Quanto Custa, com dados do Tesouro ou, no Ceará, do TCE-CE. Os pesos e a nota são nossos, não do Tesouro.`,
+    `As verificações do Tesouro são uma foto de ${D.ranking.corte}. Se a prefeitura corrigiu as contas depois dessa data, a melhora só aparece na próxima edição do ranking, que é anual.`,
+    "Quando falta um documento, não dá para comparar os números. A resposta vale zero, mas a ficha diz que faltou o documento, e não que o número está errado. Por isso, quem não entrega a declaração anual perde pontos em mais de uma pergunta.",
+    "As contas são preenchidas pela própria prefeitura. Números iguais em dois documentos mostram coerência, mas não provam que o valor é verdadeiro. Uma diferença também não prova irregularidade: pode ser erro de preenchimento, e às vezes é de centavos.",
+    "A nota não avalia se o gasto foi bom ou honesto, nem o portal de transparência da cidade. Acessibilidade e facilidade de achar a informação ainda serão medidas.",
+    "Município novo, sem ranking do Tesouro, fica sem nota.",
   ];
   return `<h2>Como a nota é feita</h2>
-    <p>${ass ? "Oito critérios, que somam 100 pontos. Cada ponto perdido tem uma prova escrita na ficha. A Assembleia pode corrigir o problema, e a nota sobe na revisão seguinte." : `Três critérios, que somam 100 pontos, calculados sozinhos todo dia a partir dos dados de ${D.inicio} até hoje. A cidade pode entregar o que falta, e a nota sobe na atualização seguinte.`}</p>
-    <div class="ix-pesos">${pesos}</div>
+    <p>${ass ? "Oito critérios, que somam 100 pontos. Cada ponto perdido tem uma prova escrita na ficha. A Assembleia pode corrigir o problema, e a nota sobe na revisão seguinte." : `São 12 perguntas, quatro em cada tema, todas com o mesmo peso. "Sim" vale 1 ponto; "em parte" (metade ou mais) vale meio; "não" vale zero. A nota é a soma dos pontos, transformada numa escala de 0 a 100.`}</p>
+    ${ass ? `<div class="ix-pesos">${pesos}</div>` : D.pesos.municipios.map(([, nome, , txt], t) => `<div class="ix-tq"><h3>${esc(nome)}</h3><p>${esc(txt)}</p>${D.perguntas.filter((q) => q[0] === t).map((q) => `<div class="ix-cr"><span>${esc(q[1])}</span>${barra(q[3], "boa")}<span class="v">${q[3]}%</span></div>`).join("")}</div>`).join("") + `<p class="ix-tq-rod">A porcentagem mostra quantas das ${nf(D.municipios.length)} cidades responderam "sim".</p>`}
     <div class="ix-limites"><h3>Limites desta prévia</h3><ul>${limites.map((t) => `<li>${t}</li>`).join("")}</ul></div>`;
 }
 

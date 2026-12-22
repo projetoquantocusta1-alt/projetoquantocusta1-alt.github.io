@@ -90,6 +90,14 @@ def prefeituras(raiz, _cfg):
     I = ler(dados(raiz, HUB) / "indice.json")
     P = {u: {n for l in ler(dados(raiz, f"quanto-custa-municipios-{u.lower()}") / "meta.json").get("pendentes", {}).values() for n in l} for u in UFS}
     r.checar("Índice não dá nota a cidade ainda em conferência", [f"{m['uf']} {m['nome']}" for m in I["municipios"] if m["nome"] in P.get(m["uf"], ())], len(I["municipios"]))
+    # sem o documento não há comparação: a ficha não pode dizer que o Tesouro "encontrou diferença"
+    K = ler(dados(raiz, HUB) / "ranking_siconfi.json")
+    dca, rreo = K["campos"].index("dca"), K["campos"].index("rreo")
+    sem = {k for k, v in K["municipios"].items() if (v[dca] or 0) < 1 or (v[rreo] or 0) < .999}
+    ce = {m["sim"]: m["ibge"] for m in ler(dados(raiz, "quanto-custa-municipios") / "resumo.json")["municipios"]}
+    r.checar("Índice não fala em diferença quando falta o documento",
+             [f"{m['uf']} {m['nome']}" for m in I["municipios"] if str(ce[m["id"]] if m["uf"] == "CE" else m["id"]) in sem
+              and any(p[0] in (4, 5) and "diferença" in p[2] for p in m["provas"])], len(I["municipios"]))
     return r.itens
 
 

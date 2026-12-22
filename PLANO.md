@@ -56,9 +56,10 @@
 # Índice de Transparência e Governança Pública (publicado em prévia, 17/11/2026: quantocustaum.com/indice/)
 
 Robô: robo/indice.py (roda junto com o mensageiro) gera dados/indice.json. Assembleias: notas e provas em
-robo/indice_assembleias.json (a pontualidade é calculada sozinha). Cidades do CE e da BA: 3 critérios automáticos
-(entrega no prazo 35, números que fecham 35, anos anteriores 30). Próximos passos: avaliar outras Assembleias,
-avaliar os portais de transparência municipais, guardar o histórico das notas.
+robo/indice_assembleias.json (a pontualidade é calculada sozinha). Cidades (desde 22/12/2026): 12 perguntas em 3 temas
+(frequência, consistência, qualidade), pesos iguais; dez vêm do Ranking do Siconfi (robo/ranking_siconfi.py gera
+dados/ranking_siconfi.json). Próximos passos: avaliar outras Assembleias, medir os portais das cidades (acessibilidade e
+facilidade de encontrar: ver as issues abertas), guardar o histórico das notas.
 
 ## Ideia original (17/11/2026)
 

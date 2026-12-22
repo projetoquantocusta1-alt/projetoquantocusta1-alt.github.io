@@ -100,6 +100,16 @@ def nomes(uf):
     return [m["nome"] for m in json.loads((pasta(RAIZ, M + uf) / "docs/dados/resumo.json").read_text("utf-8"))["municipios"]]
 
 
+def _resp(d):                                               # troca um "sim" por "não" na pergunta da despesa
+    m = next(m for m in d["municipios"] if m["r"][4] == 1)
+    m["nome"], m["r"][4] = "#X#", 0
+
+
+def _semdoc(d):                                             # transforma "faltou o documento" em "encontrou diferença"
+    m, p = next((m, p) for m in d["municipios"] for p in m["provas"] if p[0] == 4 and p[2].startswith("Não deu"))
+    m["nome"], p[2] = "#X#", "O Tesouro encontrou diferença."
+
+
 def _soma(cam, v):
     def f(d):
         for k in cam[:-1]:
@@ -119,6 +129,9 @@ CASOS = [
     ("juros da dívida alterados", lambda c: c.js("quanto-custa-divida/docs/dados/divida.json", _soma(["resumo", "juros_12m"], 9000)), contas.demais, "Dívida pública", "juros"),
     ("incentivo de uma empresa alterado", lambda c: c.js("isencao-fiscal/docs/dados/empresas.json", lambda d: d[0].__setitem__(3, d[0][3] + 1e6)), contas.demais, "Incentivos: empresas", "empresas"),
     ("nota do índice alterada", lambda c: c.js(HUB + "/dados/indice.json", _soma(["municipios", 0, "nota"], -40)), contas.demais, "Índice: nota", ""),
+    ("resposta do índice diferente do Tesouro", lambda c: c.js(HUB + "/dados/indice.json", _resp), contas.demais, "respostas = Ranking", "#X#"),
+    ("índice fala em diferença sem ter o documento", lambda c: c.js(HUB + "/dados/indice.json", _semdoc), acusacoes.prefeituras, "quando falta o documento", "#X#"),
+    ("arquivo do ranking diferente do Tesouro", lambda c: c.js(HUB + "/dados/ranking_siconfi.json", lambda d: d["municipios"]["2304400"].__setitem__(1, .1234)), fonte.ranking_siconfi, "Ranking do Siconfi", "0.1234"),
     ("gasto total do Ceará alterado", lambda c: c.js("quanto-custa-municipios/docs/dados/resumo.json", _todas), contas.ceara, "lista = ficha", "#X#"),
     ("pagamento do Ceará alterado", lambda c: c.js("quanto-custa-municipios-ce-detalhe/docs/dados/" + _fce, lambda d: d["linhas"][0].__setitem__(4, d["linhas"][0][4] + 5e5)), contas.ceara_notas, "pagamentos", _fce[2:-5]),
     ("arquivo com NaN", lambda c: c.txt(M + "ro/docs/dados/divida.json", lambda t: t[:-1] + ', "x": NaN}'), inventario.rodar, "NaN", M + "ro"),

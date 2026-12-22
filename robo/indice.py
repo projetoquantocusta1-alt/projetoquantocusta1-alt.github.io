@@ -3,8 +3,9 @@
 Gera dados/indice.json com uma nota de 0 a 100 para:
   - Assembleias Legislativas avaliadas (robo/indice_assembleias.json, com as provas; a pontualidade é calculada
     aqui, a partir dos meses que a Assembleia já publicou);
-  - prefeituras e câmaras do Ceará (TCE-CE) e dos estados pelo Tesouro Nacional (SICONFI), calculadas sozinhas a partir
-    do que os robôs encontraram: entrega no prazo, números que fecham e anos anteriores completos.
+  - prefeituras: 12 perguntas (frequência, consistência e qualidade das contas). Dez vêm das verificações do Ranking do
+    Siconfi, do Tesouro Nacional (dados/ranking_siconfi.json, gerado por robo/ranking_siconfi.py); duas (anos anteriores
+    e gasto da câmara) vêm dos robôs do projeto. Sim = 1, em parte = 0,5, não = 0; nota = pontos / 12 x 100.
 
 Uso:
     python robo/indice.py                      # lê os dados publicados no GitHub
@@ -24,6 +25,7 @@ from mensageiro import SICONFI, Fonte  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 SAIDA = RAIZ / "dados" / "indice.json"
+RANKING = RAIZ / "dados" / "ranking_siconfi.json"
 ASSEMBLEIAS = Path(__file__).resolve().parent / "indice_assembleias.json"
 INICIO = 2017  # primeiro ano com dados municipais nos dois estados
 
@@ -38,13 +40,26 @@ PESOS_ASSEMBLEIA = [
     ("estabilidade", "Estabilidade", 5, "Endereços que não mudam, campos explicados, sem armadilhas."),
 ]
 PESOS_MUNICIPIO = [
-    ("pontualidade", "Entrega no prazo", 35, "O ano atual já foi entregue ao tribunal de contas ou ao Tesouro até o período que a maioria das cidades já entregou?"),
-    ("consistencia", "Números que fecham", 35, "Em cada ano, os números da câmara conferem? (notas x balancete no Ceará; câmara zerada ou fora do padrão nos estados pelo Tesouro)"),
-    ("historico", "Anos anteriores", 30, f"De {INICIO} até o ano passado, quantos anos foram entregues completos?"),
+    ("frequencia", "Frequência", 4, "A prefeitura presta contas sempre e no prazo?"),
+    ("consistencia", "Consistência", 4, "Os números de um documento são iguais aos do outro?"),
+    ("qualidade", "Qualidade", 4, "O dado está completo e faz sentido?"),
+]
+# (tema, pergunta, texto quando a resposta é sim). {ex} = ano avaliado pelo Tesouro; {ant} = ano anterior a ele
+PERGUNTAS = [
+    (0, "Entregou todos os relatórios bimestrais de {ex}?", "Entregou os 6 relatórios bimestrais de {ex}."),
+    (0, "Entregou todos eles no prazo?", "Entregou os 6 relatórios bimestrais de {ex} no prazo."),
+    (0, "Entregou a declaração anual no prazo?", "Entregou a declaração anual de {ex} no prazo."),
+    (0, "Entregou completos os anos anteriores?", "Todos os anos de {ini} a {ant} foram entregues completos."),
+    (1, "A despesa da declaração anual é igual à do relatório bimestral?", "A despesa de {ex} é igual nos dois documentos."),
+    (1, "A receita é igual nos dois?", "A receita de {ex} é igual nos dois documentos."),
+    (1, "Os totais de despesa são iguais em duas partes do mesmo relatório?", "Os totais de despesa de {ex} são iguais nos anexos 1 e 2 do relatório bimestral."),
+    (1, "O FPM registrado é igual ao que a União mandou?", "O repasse do FPM registrado em {ex} é igual ao que a União mandou."),
+    (2, "Informou o gasto por área, como saúde e educação?", "A declaração anual de {ex} traz o gasto por área."),
+    (2, "O relatório está livre de valores negativos indevidos?", "Nenhum valor negativo indevido no relatório bimestral de {ex}."),
+    (2, "Cada mês tem dados próprios, sem repetir outro mês?", "As planilhas mensais de {ex} têm dados próprios, sem repetição."),
+    (2, "O gasto da câmara aparece, sem vir zerado?", "O gasto da câmara aparece em todos os anos entregues."),
 ]
 MESES = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
-BIMESTRES = ["", "jan–fev", "mar–abr", "mai–jun", "jul–ago", "set–out", "nov–dez"]
-LIMITE_DIFERENCA = 0.01  # Ceará: diferença entre notas e balancete acima de 1% do gasto da câmara
 
 
 def faixa(n: float | None) -> str:
@@ -109,77 +124,79 @@ def assembleias(fe: Fonte, hoje: date) -> dict:
 
 
 # ------------------------------------------------------------------ municípios
-def nota_municipio(pts: list[float]) -> int:
-    return round(sum(pts))
+def resposta(v: float | None) -> float:
+    """Sim = tudo cumprido; em parte = metade ou mais; não = menos da metade."""
+    return 0.0 if v is None else 1.0 if v >= 0.999 else 0.5 if v >= 0.499 else 0.0
 
 
-def municipios_ce(fm: Fonte, ano: int) -> list[dict]:
+def respostas(rk: dict, v: dict, faltam: list[int], parciais: list[int], anos: list[int], camara_ruim: list[int], presentes: list[int]) -> tuple[list, list]:
+    """As 12 respostas e a explicação das que não foram 'sim'. Quando falta o documento, o texto diz isso: a cidade não
+    é acusada de número errado sem que o Tesouro tenha podido comparar."""
+    ex, corte = rk["exercicio"], rk["corte"]
+    sem_dca, sem_rreo, sem_msc = (v["dca"] or 0) < 1, (v["rreo"] or 0) < 0.999, (v["msc"] or 0) < 0.999
+    R, txt = [], {}
+
+    def p(val, texto):
+        R.append(resposta(val))
+        if R[-1] < 1:
+            txt[len(R) - 1] = texto
+    de6 = lambda x: round(6 * (x or 0))  # noqa: E731
+    p(v["rreo"], f"Entregou {de6(v['rreo'])} dos 6 relatórios bimestrais de {ex}.")
+    p(v["rreo_prazo"], f"Entregou no prazo {de6(v['rreo_prazo'])} dos 6 relatórios bimestrais de {ex}.")
+    p(v["dca_prazo"], f"A declaração anual de {ex} não constava como entregue ao Tesouro em {corte}." if sem_dca
+      else f"A declaração anual de {ex} foi entregue depois do prazo.")
+    ok = 1 - (len(faltam) + 0.5 * len(parciais)) / len(anos)
+    p(ok, " ".join(x for x in (f"Anos sem o relatório completo: {lista(faltam)}." if faltam else "",
+                               f"Anos entregues só em parte: {lista(parciais)}." if parciais else "") if x))
+    falta_doc = " e ".join(x for x in ("a declaração anual" if sem_dca else "", "parte dos relatórios bimestrais" if sem_rreo else "") if x)
+    nao_da = f"Não deu para comparar: em {corte} faltava {falta_doc} de {ex}."
+    p(v["despesa"], nao_da if falta_doc else f"O Tesouro encontrou diferença entre a despesa da declaração anual e a do relatório bimestral de {ex}.")
+    p(v["receita"], nao_da if falta_doc else f"O Tesouro encontrou diferença entre a receita da declaração anual e a do relatório bimestral de {ex}.")
+    p(v["anexos"], f"Não deu para comparar: em {corte} faltava parte dos relatórios bimestrais de {ex}." if sem_rreo
+      else f"O Tesouro encontrou diferença entre os totais de despesa dos anexos 1 e 2 do relatório bimestral de {ex} (no orçamento previsto, no empenhado ou no liquidado).")
+    p(v["fpm"], f"Não deu para confirmar: em {corte} faltavam planilhas contábeis mensais de {ex}." if sem_msc
+      else f"O Tesouro encontrou diferença entre o FPM que a prefeitura registrou em {ex} e o que a União mandou.")
+    p(v["funcao"], f"Sem a declaração anual de {ex}, falta o gasto por área." if sem_dca else f"A declaração anual de {ex} não traz o gasto por área.")
+    p(v["negativos"], f"Não deu para conferir: em {corte} faltava parte dos relatórios bimestrais de {ex}." if sem_rreo
+      else f"O Tesouro encontrou valores negativos em campos do relatório bimestral de {ex} que não deveriam ter.")
+    p(v["msc_unicas"], f"Das 13 planilhas mensais de {ex}, {round(13 * (v['msc_unicas'] or 0))} contaram como próprias; as outras repetem outro mês ou não foram enviadas.")
+    p(1 - len(camara_ruim) / len(presentes) if presentes else 0,
+      f"O gasto da câmara não aparece, ou veio zerado, em {lista(camara_ruim)}." if camara_ruim else "Nenhum relatório entregue para conferir a câmara.")
+    return R, [[i, "ruim" if R[i] == 0 else "atencao", t] for i, t in txt.items()]
+
+
+def cidade(uf: str, nome: str, id_, ibge, rk: dict, **k) -> dict | None:
+    l = rk["municipios"].get(str(ibge))
+    if not l:
+        return None
+    R, provas = respostas(rk, dict(zip(rk["campos"], l)), **k)
+    pts = [sum(r for r, q in zip(R, PERGUNTAS) if q[0] == t) for t in range(3)]
+    nota = int(100 * sum(R) / len(R) + 0.5)
+    return {"uf": uf, "nome": nome, "id": id_, "nota": nota, "faixa": faixa(nota), "pts": pts, "r": R, "provas": provas}
+
+
+def municipios_ce(fm: Fonte, rk: dict) -> list[dict]:
     r = fm.get("resumo.json") or {}
     if not r.get("municipios"):
         return []
     ix = {k: i for i, k in enumerate(r["campos"])}
     v = lambda l, k: l[ix[k]] if k in ix and ix[k] < len(l) else None  # noqa: E731
-    # mês de referência: o mês que a maioria das cidades já tem no ano atual
-    meses = Counter(int(v(m["anos"][str(ano)], "mes_ref") or 0) % 100 for m in r["municipios"] if str(ano) in m["anos"])
-    esperado = meses.most_common(1)[0][0] if meses else 12
-    out = []
+    ex, out = rk["exercicio"], []
+    anos = list(range(INICIO, ex))
     for m in r["municipios"]:
         A = m["anos"]
-        provas = []
-        # entrega no prazo (ano atual)
-        l = A.get(str(ano))
-        if not l:
-            p1 = 0.0
-            provas.append(["ruim", f"Nada de {ano} no TCE-CE."])
-        else:
-            mes = int(v(l, "mes_ref") or 0) % 100
-            pref = v(l, "gasto_total") is not None
-            cam = v(l, "situacao_camara") != "sem_balancete"
-            frac = min(1.0, mes / esperado) if esperado else 1.0
-            p1 = 35 * (0.5 * pref + 0.5 * cam) * frac
-            if not pref:
-                provas.append(["ruim", f"A prefeitura não enviou o balancete de {ano} ao TCE-CE (só a câmara enviou)."])
-            if not cam:
-                provas.append(["ruim", f"A câmara não enviou o balancete de {ano} ao TCE-CE; o valor vem só das notas de empenho."])
-            if mes < esperado:
-                provas.append(["atencao", f"Dados de {ano} só até {MESES[mes]}; a maioria das cidades já tem até {MESES[esperado]}."])
-            if pref and cam and mes >= esperado:
-                provas.append(["bom", f"Prefeitura e câmara com os balancetes de {ano} enviados até {MESES[mes]}."])
-        # números que fecham
-        presentes = [a for a in range(INICIO, ano + 1) if str(a) in A]
-        ruins = []
-        for a in presentes:
-            la = A[str(a)]
-            cam = v(la, "camara") or 0
-            dif = abs(v(la, "diferenca_camara") or 0)
-            if v(la, "situacao_camara") == "diferenca" and cam and dif / cam > LIMITE_DIFERENCA:
-                ruins.append(a)
-        p2 = 35 * (1 - len(ruins) / len(presentes)) if presentes else 0.0
-        if ruins:
-            provas.append(["ruim", f"Notas de empenho da câmara e balancete não batem (diferença de mais de 1%) em {lista(ruins)}."])
-        elif presentes:
-            provas.append(["bom", "Notas de empenho da câmara e balancete conferem em todos os anos."])
-        # anos anteriores
-        fechados = list(range(INICIO, ano))
-        falta = [a for a in fechados if str(a) not in A or v(A[str(a)], "gasto_total") is None
-                 or v(A[str(a)], "situacao_camara") == "sem_balancete"]
-        p3 = 30 * (1 - len(falta) / len(fechados))
-        if falta:
-            provas.append(["ruim", f"Anos sem os balancetes completos no TCE-CE: {lista(falta)}."])
-        else:
-            provas.append(["bom", f"Todos os anos de {INICIO} a {ano - 1} completos no TCE-CE."])
-        pts = [round(p1, 1), round(p2, 1), round(p3, 1)]
-        nota = nota_municipio(pts)
-        out.append({"uf": "CE", "nome": tit(m["nome"]), "id": m.get("sim"), "nota": nota, "faixa": faixa(nota),
-                    "pts": pts, "provas": provas})
-    return out
+        presentes = [a for a in range(INICIO, ex + 1) if str(a) in A]
+        out.append(cidade("CE", tit(m["nome"]), m.get("sim"), m.get("ibge"), rk, anos=anos, presentes=presentes, parciais=[],
+                          faltam=[a for a in anos if str(a) not in A or v(A[str(a)], "gasto_total") is None],
+                          camara_ruim=[a for a in presentes if v(A[str(a)], "situacao_camara") == "sem_balancete" or not v(A[str(a)], "camara")]))
+    return [m for m in out if m]
 
 
 def em_conferencia(meta: dict, ano: int) -> set[str]:
     return {n for a, l in (meta.get("pendentes") or {}).items() if INICIO <= int(a) <= ano for n in l}
 
 
-def municipios_siconfi(fb: Fonte, ano: int, uf: str) -> list[dict]:
+def municipios_siconfi(fb: Fonte, ano: int, uf: str, rk: dict) -> list[dict]:
     r, meta = fb.get("resumo.json") or {}, fb.get("meta.json") or {}
     if not r.get("municipios"):
         return []
@@ -193,49 +210,18 @@ def municipios_siconfi(fb: Fonte, ano: int, uf: str) -> list[dict]:
     ix = {k: i for i, k in enumerate(r["campos"])}
     v = lambda l, k: l[ix[k]] if k in ix and ix[k] < len(l) else None  # noqa: E731
     pend = em_conferencia(meta, ano)      # sem nota até o robô conferir todos os anos no registro de entregas do Tesouro
-    esperado = int((meta.get("periodo_mais_comum") or {}).get(str(ano)) or 6)
-    out = []
+    ex, out = rk["exercicio"], []
+    anos = list(range(INICIO, ex))
     for m in r["municipios"]:
         if m["nome"] in pend:
             continue
         A = m["anos"]
-        provas = []
-        l = A.get(str(ano))
-        if not l:
-            p1 = 0.0
-            provas.append(["ruim", f"Nenhum relatório de {ano} (RREO) entregue ao Tesouro; a maioria das cidades já entregou até {BIMESTRES[esperado]}."])
-        else:
-            b = int(v(l, "periodo") or 0)
-            p1 = 35 * min(1.0, b / esperado)
-            if b < esperado:
-                provas.append(["atencao", f"Relatório de {ano} entregue só até {BIMESTRES[b]}; a maioria das cidades já entregou até {BIMESTRES[esperado]}."])
-            else:
-                provas.append(["bom", f"Relatório de {ano} entregue ao Tesouro até {BIMESTRES[b]}, junto com a maioria."])
-        presentes = [a for a in range(INICIO, ano + 1) if str(a) in A]
-        zer = [a for a in presentes if v(A[str(a)], "alerta") == "zerada"]
-        fora = [a for a in presentes if v(A[str(a)], "alerta") == "fora_do_padrao"]
-        p2 = 35 * (1 - (len(zer) + len(fora)) / len(presentes)) if presentes else 0.0
-        if zer:
-            provas.append(["ruim", f"Câmara veio zerada no relatório da prefeitura em {lista(zer)}."])
-        if fora:
-            provas.append(["ruim", f"Valor da câmara fora do padrão no relatório em {lista(fora)}."])
-        if presentes and not (zer or fora):
-            provas.append(["bom", "O valor da câmara confere em todos os relatórios entregues."])
-        fechados = list(range(INICIO, ano))
-        falta = [a for a in fechados if str(a) not in A]
-        parcial = [a for a in fechados if str(a) in A and int(v(A[str(a)], "periodo") or 0) < 6]
-        p3 = 30 * (1 - (len(falta) + 0.5 * len(parcial)) / len(fechados))
-        if falta:
-            provas.append(["ruim", f"Anos sem o relatório completo entregue ao Tesouro: {lista(falta)}."])
-        if parcial:
-            provas.append(["atencao", f"Anos entregues só em parte (sem o último bimestre): {lista(parcial)}."])
-        if not (falta or parcial):
-            provas.append(["bom", f"Todos os anos de {INICIO} a {ano - 1} entregues completos ao Tesouro."])
-        pts = [round(p1, 1), round(p2, 1), round(p3, 1)]
-        nota = nota_municipio(pts)
-        out.append({"uf": uf, "nome": m["nome"], "id": m.get("ibge"), "nota": nota, "faixa": faixa(nota),
-                    "pts": pts, "provas": provas})
-    return out
+        presentes = [a for a in range(INICIO, ex + 1) if str(a) in A]
+        out.append(cidade(uf, m["nome"], m.get("ibge"), m.get("ibge"), rk, anos=anos, presentes=presentes,
+                          faltam=[a for a in anos if str(a) not in A],
+                          parciais=[a for a in anos if str(a) in A and int(v(A[str(a)], "periodo") or 0) < 6],
+                          camara_ruim=[a for a in presentes if v(A[str(a)], "alerta") == "zerada"]))
+    return [m for m in out if m]
 
 
 def resumo(ms: list[dict]) -> dict:
@@ -253,20 +239,25 @@ def montar(local: Path | None = None, hoje: date | None = None) -> dict:
     ano = hoje.year
     fe = Fonte("quanto-custa-deputados-estaduais", local)
     fm = Fonte("quanto-custa-municipios", local)
-    ms = municipios_ce(fm, ano)
+    rk = json.loads(RANKING.read_text("utf-8"))
+    ms = municipios_ce(fm, rk)
     conf = {}
     for u in SICONFI:
         n = len(em_conferencia(Fonte(f"quanto-custa-municipios-{u.lower()}", local).get("meta.json") or {}, ano))
         if n:
             conf[u] = n
-        ms += municipios_siconfi(Fonte(f"quanto-custa-municipios-{u.lower()}", local), ano, u)
+        ms += municipios_siconfi(Fonte(f"quanto-custa-municipios-{u.lower()}", local), ano, u, rk)
     ms.sort(key=lambda m: (m["nota"], m["nome"]))
+    sub = {"ex": rk["exercicio"], "ant": rk["exercicio"] - 1, "ini": INICIO}
+    perguntas = [[q[0], q[1].format(**sub), q[2].format(**sub), round(100 * sum(m["r"][i] == 1 for m in ms) / max(1, len(ms)))]
+                 for i, q in enumerate(PERGUNTAS)]
     return {
         "gerado_em": datetime.now(timezone.utc).isoformat(timespec="minutes"), "ano": ano, "inicio": INICIO,
         "pesos": {"assembleias": [list(p) for p in PESOS_ASSEMBLEIA], "municipios": [list(p) for p in PESOS_MUNICIPIO]},
+        "perguntas": perguntas, "ranking": {k: rk[k] for k in ("exercicio", "corte", "codigos", "fonte")},
         "assembleias": assembleias(fe, hoje),
         "municipios": ms, "resumo_municipios": resumo(ms), "em_conferencia": conf,
-        "fontes": {"CE": "Tribunal de Contas do Estado do Ceará (TCE-CE)", **{u: "Tesouro Nacional (SICONFI), RREO" for u in SICONFI}},
+        "fontes": {"CE": "Tesouro Nacional (Ranking do Siconfi) e TCE-CE", **{u: "Tesouro Nacional (Siconfi)" for u in SICONFI}},
         "nomes_uf": {"CE": "Ceará", **SICONFI},
     }
 

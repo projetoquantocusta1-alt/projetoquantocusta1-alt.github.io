@@ -13,7 +13,7 @@ import urllib.parse
 import zipfile
 from collections import defaultdict
 
-from base import UFS, Registro, dados, ler, pasta, perto
+from base import HUB, UFS, Registro, dados, ler, pasta, perto
 
 TESOURO = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt/"
 
@@ -195,6 +195,30 @@ def banco_central(raiz, _cfg):
         time.sleep(.5)
     if n:
         r.checar("Banco Central: últimos 12 meses das séries principais", ruins, n)
+    return r.itens
+
+
+def ranking_siconfi(raiz, _cfg):
+    """Índice das cidades: o arquivo guardado é igual ao Ranking do Siconfi publicado hoje pelo Tesouro."""
+    r = Registro("fonte oficial")
+    K = ler(dados(raiz, HUB) / "ranking_siconfi.json")
+    try:
+        z = zipfile.ZipFile(io.BytesIO(baixar("https://ranking-municipios.tesouro.gov.br/static/data/down_loads/municipios_bspn.zip", 60)))
+    except (Indisponivel, zipfile.BadZipFile) as e:
+        r.add("NAO_VERIFICADO", "Ranking do Siconfi", e)
+        return r.itens
+    L = list(csv.DictReader(io.TextIOWrapper(z.open(z.namelist()[0]), "utf-8-sig", newline=""), delimiter=";"))
+    ex = max(int(l["exercicio"]) for l in L)
+    dif = [] if ex == K["exercicio"] else [f"o Tesouro já publicou {ex}; o site usa {K['exercicio']}"]
+    n = 0
+    for l in L:
+        if int(l["exercicio"]) == K["exercicio"]:
+            n += 1
+            g = K["municipios"].get(l["Ente"], [])
+            o = [float(l[c].replace(",", ".")) if l[c] else None for c in K["codigos"].values()]
+            if len(g) != len(o) or any((a is None) != (b is None) or (a is not None and abs(a - b) > .001) for a, b in zip(g, o)):
+                dif.append(f"{l['nome']}: site {g} x Tesouro {o}")
+    r.checar(f"Ranking do Siconfi {K['exercicio']} = arquivo do Tesouro", dif, n)
     return r.itens
 
 

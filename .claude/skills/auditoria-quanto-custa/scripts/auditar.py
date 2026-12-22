@@ -17,7 +17,7 @@ from base import NIVEIS, REPOS, SO_DADOS, pasta  # noqa: E402
 
 ORG = "https://github.com/projetoquantocusta1-alt/"
 PASSOS = [("fonte", fonte.prefeituras), ("privacidade", privacidade.rodar), ("telas", noar.telas), ("inventario", inventario.rodar),
-          ("fonte", fonte.camara), ("fonte", fonte.senado), ("fonte", fonte.banco_central), ("fonte", fonte.nao_cobertas),
+          ("fonte", fonte.camara), ("fonte", fonte.senado), ("fonte", fonte.banco_central), ("fonte", fonte.ranking_siconfi), ("fonte", fonte.nao_cobertas),
           ("contas", contas.do_site("quanto-custa-deputados")), ("contas", contas.do_site("quanto-custa-senadores")),
           ("contas", contas.do_site("quanto-custa-deputados-estaduais")), ("contas", contas.do_site("quanto-custa-municipios")),
           ("contas", contas.portal), ("contas", contas.prefeituras), ("contas", contas.ceara), ("contas", contas.ceara_notas), ("contas", contas.demais),

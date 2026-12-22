@@ -34,6 +34,7 @@ jobs:
       - name: Índice de transparência
         # se falhar, o arquivo anterior fica no ar (não impede os totais)
         run: |
+          python robo/ranking_siconfi.py || echo "ranking do Tesouro falhou, arquivo anterior mantido"
           python robo/indice.py || echo "indice falhou, arquivo anterior mantido"
       - name: Publicar
         run: |
