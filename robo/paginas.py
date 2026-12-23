@@ -177,7 +177,7 @@ def cidades(local: Path | None, hoje: date) -> tuple[list[str], int]:
                        "A nota mede se a prefeitura entrega as contas no prazo e se os números fecham. Ela não diz se o gasto foi bom ou honesto.</p>")
             t = tabela(["Ano", "Prefeitura e câmara", "Por habitante", "Só a câmara"],
                        [[str(b), *([rs(y["total"]), rs(y["total"] / y["pop"])] if 1000 <= y["total"] / y["pop"] <= FAIXA_HAB[1] else [SEM] * 2), rs(y["camara"]) if y["camara"] else SEM] for b, y in sorted(m["anos"].items(), reverse=True)])
-            painel = f"/quanto-custa-municipios/{'' if uf == 'CE' else '?uf=' + u}#municipio/{m['id']}"
+            painel = f"/quanto-custa-municipios/?{'' if uf == 'CE' else 'uf=' + u + '&amp;'}ano={a}&amp;ipca=0#municipio/{m['id']}"
             corpo = (cartoes(cs) + "".join(f"<p>{e(q)}</p>" for q in p) + f'<p><a class="fx-botao" href="{painel}">Ver a ficha completa de {e(nome)}</a></p>'
                      + f"<h2>Ano a ano</h2>{t}<p class=\"fx-nota\">Valores empenhados (reservados para pagamento), sem corrigir pela inflação. São os números declarados pela própria prefeitura. Fonte: {fonte}.</p>"
                      + ind + f'<p><a href="/cidades/{u}/">Outras cidades: {e(est)}</a></p>')
@@ -259,9 +259,9 @@ def politicos(casa: str, local: Path | None, hoje: date) -> tuple[list[str], int
             p.append("Onde a cota foi mais usada: " + "; ".join(f"{k} ({curto(v)})" for v, k in maior) + ".")
         t1 = tabela(["Tipo de gasto", "Valor " + ate], [[k, rs(v)] for k, v in partes])
         t2 = tabela(["Ano", "Custo total", "Cota"], [[str(b) + ("" if meses[b] >= 12 else f" (até {MESES[meses[b]][:3]}.)"), rs(y[total]), rs(y["custos"].get("cota_parlamentar" if dep else "ceaps") or 0)] for b, y in sorted(A.items(), reverse=True)])
-        painel = f"/quanto-custa-{casa}/#{'dep' if dep else 'sen'}-{i}"
+        painel = f"/quanto-custa-{casa}/?ano={a}&amp;ipca=0#{'dep' if dep else 'sen'}-{i}"
         corpo = (cartoes(cs) + "".join(f"<p>{e(q)}</p>" for q in p) + f'<p><a class="fx-botao" href="{painel}">Ver a ficha completa, com as notas fiscais</a></p>'
-                 + f"<h2>De onde vem esse custo</h2>{t1}<h2>Ano a ano</h2>{t2}<p class=\"fx-nota\">Valores sem corrigir pela inflação. O ano pode ter menos de 12 meses de mandato.{aviso} Esses gastos são previstos em regra; aparecer aqui não indica irregularidade. "
+                 + f"<h2>De onde vem esse custo</h2>{t1}<h2>Ano a ano</h2>{t2}<p class=\"fx-nota\">Valores sem corrigir pela inflação. O painel completo também mostra os valores corrigidos. O ano pode ter menos de 12 meses de mandato.{aviso} Esses gastos são previstos em regra; aparecer aqui não indica irregularidade. "
                  + f"Fonte: {'Câmara dos Deputados' if dep else 'Senado Federal'}, dados abertos.</p>" + f'<p><a href="/{pasta}/">Todos os nomes: {grupo.lower()}</a></p>')
         cam = f"{pasta}/{s}/"
         mudou += pagina(cam, f"{nome} ({sig}): quanto custa e onde gasta a cota", f"{nome} ({sig}) custou {curto(x[total])} {ate}. Veja salário, cota parlamentar{', gabinete' if dep else ''} e gastos ano a ano, com dados oficiais.",
