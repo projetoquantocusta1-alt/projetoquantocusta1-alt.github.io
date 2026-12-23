@@ -283,6 +283,19 @@ def demais(raiz, _cfg):
         C[x["uf"]][x["faixa"]] += 1
         C["todos"][x["faixa"]] += 1
     r.checar("Índice: resumo por estado", [u for u, v in I["resumo_municipios"].items() if any(v[k] != C[u][k] for k in ("boa", "regular", "ruim"))], len(C))
+    # ---------- relatório refeito depois da nossa coleta (o robô do estado deve reler no dia seguinte)
+    velho, n = [], 0
+    for a, v in ler(dados(raiz, HUB) / "retificacoes.json")["anos"].items():
+        for u in UFS:
+            R = ler(dados(raiz, f"quanto-custa-municipios-{u.lower()}") / "resumo.json")
+            g, p = R["campos"].index("gasto_total"), R["campos"].index("periodo")
+            for m in R["municipios"]:
+                l, w = m["anos"].get(a), v["municipios"].get(str(m["ibge"]))
+                if l and w and l[p] == 6 and w[1] is not None:
+                    n += 1
+                    if abs(l[g] - w[1]) > .01:
+                        velho.append(f"{u} {m['nome']} {a}: site {l[g]:,.2f} x Tesouro {w[1]:,.2f} (entrega de {w[0][:10]})")
+    r.checar("Prefeituras: gasto do ano fechado = última versão entregue ao Tesouro", velho, n)
     # ---------- incentivos fiscais
     b = dados(raiz, "isencao-fiscal")
     S, E, X = ler(b / "resumo.json"), ler(b / "empresas.json"), ler(b / "cruzamento.json")
