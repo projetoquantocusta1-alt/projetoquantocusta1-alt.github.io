@@ -1,0 +1,301 @@
+"""Páginas próprias (endereço fixo, título e texto prontos no HTML) para cada cidade, deputado federal e senador.
+
+Os painéis são um arquivo só e montam a ficha no navegador, por isso os buscadores não enxergam cada ficha. Aqui cada uma
+ganha um resumo simples, com os mesmos números publicados, que leva à ficha completa.
+  /cidades/<uf>/<cidade>/   /deputados-federais/<nome>/   /senadores/<nome>/   e as listas de cada grupo
+Também grava sitemap-fichas.xml. Só reescreve o que mudou e nunca apaga página (o endereço de quem deixou o mandato continua).
+
+Uso: python robo/paginas.py [--local /home/user]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import statistics
+import sys
+import unicodedata
+from datetime import date
+from html import escape as e
+from pathlib import Path
+
+from indice import INICIO, tit
+from mensageiro import SICONFI, Fonte
+
+RAIZ = Path(__file__).resolve().parents[1]
+SITE = "https://quantocustaum.com/"
+NOMES = {"CE": "Ceará", **SICONFI}
+MESES = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+# gasto por habitante fora disto costuma ser erro de preenchimento: a página existe, mas não é oferecida ao buscador
+FAIXA_HAB = (2000, 40000)
+SEM = "sem valor confiável"
+MODELO = """<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{titulo}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">{robots}
+<link rel="icon" href="/marca/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="{titulo}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="https://quantocustaum.com/og.png">
+<meta property="og:url" content="{url}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{ld}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub.css?v=20">
+<link rel="stylesheet" href="/marca/tokens.css?v=1">
+<link rel="stylesheet" href="/marca/marca.css?v=1">
+<link rel="stylesheet" href="/fichas.css?v=2">
+</head>
+<body>
+<header class="topo"><div class="topo-in"><a class="marca" href="/"><img class="marca-logo" src="/marca/logo-horizontal-negativo.svg" alt="Quanto Custa?" width="164" height="30"></a>
+<button class="hamb" id="hamb" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+<nav id="menu" data-auto><a href="/">← Início</a></nav></div></header>
+<main class="fx">
+<nav class="fx-trilha" aria-label="Você está em">{trilha}</nav>
+<h1>{h1}</h1>
+{corpo}
+</main>
+<footer class="rodape">Quanto Custa · projeto independente, sem vínculo com nenhum órgão público · <a href="/sobre/">Sobre</a> · <a href="/privacidade/">Privacidade</a> · <a href="https://github.com/projetoquantocusta1-alt/projetoquantocusta1-alt.github.io/issues">Pedir correção</a></footer>
+<script data-goatcounter="https://quantocustaum.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="/menu.js?v=3"></script>
+</body>
+</html>
+"""
+
+
+def slug(t: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", t).encode("ascii", "ignore").decode().lower()).strip("-")
+
+
+def num(v: float, d: int = 0) -> str:
+    return f"{v:,.{d}f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def rs(v: float) -> str:
+    return ("−" if v < 0 else "") + "R$ " + num(abs(v))
+
+
+def curto(v: float) -> str:
+    for lim, um, mais in ((1e9, "bilhão", "bilhões"), (1e6, "milhão", "milhões")):
+        if abs(v) >= lim:
+            x = round(v / lim, 1)
+            return f"R$ {num(x, 1).removesuffix(',0')} {um if x < 2 else mais}"
+    return rs(v)
+
+
+def pagina(caminho: str, titulo: str, desc: str, h1: str, corpo: str, trilha: list[tuple[str, str]], ld: dict | None = None, indexar: bool = True) -> bool:
+    """Grava a página se ela mudou. trilha = [(nome, caminho)] sem a própria página."""
+    url = SITE + caminho
+    passos = [("Início", ""), *trilha, (h1, caminho)]
+    itens = [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + c} for i, (n, c) in enumerate(passos)]
+    grafo = {"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": itens},
+             {"@type": "WebPage", "name": titulo, "url": url, "inLanguage": "pt-BR", "isPartOf": {"@type": "WebSite", "name": "Quanto Custa", "url": SITE}, **({"about": ld} if ld else {})}]}
+    html = MODELO.format(titulo=e(titulo), desc=e(desc), url=url, h1=e(h1), corpo=corpo, robots="" if indexar else '\n<meta name="robots" content="noindex,follow">',
+                         ld=json.dumps(grafo, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
+                         trilha=" › ".join(f'<a href="/{c}">{e(n)}</a>' for n, c in passos[:-1]))
+    arq = RAIZ / caminho / "index.html"
+    if arq.exists() and arq.read_text("utf-8") == html:
+        return False
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    arq.write_text(html, "utf-8")
+    return True
+
+
+def cartoes(l: list[tuple[str, str, str]]) -> str:
+    return '<div class="fx-num">' + "".join(f"<div><small>{e(a)}</small><b>{e(b)}</b><span>{e(c)}</span></div>" for a, b, c in l) + "</div>"
+
+
+def tabela(cab: list[str], linhas: list[list[str]]) -> str:
+    return ('<div class="fx-tab"><table><thead><tr>' + "".join(f"<th>{e(c)}</th>" for c in cab) + "</tr></thead><tbody>"
+            + "".join("<tr>" + "".join(f"<td>{e(c)}</td>" for c in l) + "</tr>" for l in linhas) + "</tbody></table></div>")
+
+
+# ------------------------------------------------------------------ cidades
+def ler_cidades(local: Path | None) -> dict[str, list[dict]]:
+    """{uf: [{nome, id, anos: {ano: {total, pop, camara, ver, teto, motivo}}}]}, só com anos fechados."""
+    out = {}
+    for uf in NOMES:
+        r = Fonte("quanto-custa-municipios" + ("" if uf == "CE" else f"-{uf.lower()}"), local).get("resumo.json") or {}
+        if not r.get("municipios"):
+            print(f"{uf}: sem dados agora; páginas anteriores mantidas")
+            continue
+        C, L = r["campos"], []
+        for m in r["municipios"]:
+            A = {}
+            for a, l in m["anos"].items():
+                x = dict(zip(C, l))
+                fechado = str(x.get("mes_ref"))[-2:] == "12" if uf == "CE" else x.get("periodo") == 6
+                if int(a) < INICIO or not fechado or not x.get("gasto_total") or not x.get("populacao"):
+                    continue
+                ruim = x.get("situacao_camara") == "sem_balancete" or x.get("alerta") in ("zerada", "fora_do_padrao") or not x.get("camara")
+                A[int(a)] = {"total": x["gasto_total"], "pop": x["populacao"], "camara": None if ruim else x["camara"], "ver": x.get("n_vereadores"), "teto": x.get("teto_subsidio_vereador")}
+            L.append({"nome": tit(m["nome"]) if uf == "CE" else m["nome"], "id": m["sim"] if uf == "CE" else m["ibge"], "anos": A})
+        out[uf] = L
+    return out
+
+
+def cidades(local: Path | None, hoje: date) -> tuple[list[str], int]:
+    I = json.loads((RAIZ / "dados" / "indice.json").read_text("utf-8"))
+    notas = {(m["uf"], str(m["id"])): m for m in I["municipios"]}
+    D, mapa, mudou = ler_cidades(local), ["cidades/"], 0
+    ref = hoje.year - 1
+    for uf, L in D.items():
+        est, u = NOMES[uf], uf.lower()
+        L = [m for m in L if any(a >= ref - 1 for a in m["anos"])]
+        base = {a: [m["anos"][a]["camara"] / m["anos"][a]["pop"] for m in L if a in m["anos"] and m["anos"][a]["camara"]] for a in (ref, ref - 1)}
+        vistos, lista = set(), []
+        for m in sorted(L, key=lambda m: slug(m["nome"])):
+            s = slug(m["nome"])
+            s = s if s not in vistos else f"{s}-{m['id']}"
+            vistos.add(s)
+            a = max(m["anos"])
+            x, nome, cam = m["anos"][a], m["nome"], m["anos"][a]["camara"]
+            hab = x["total"] / x["pop"]
+            fonte = "Tribunal de Contas do Estado do Ceará (TCE-CE)" if uf == "CE" else "Tesouro Nacional (Siconfi)"
+            cs = [("Prefeitura e câmara, no ano", curto(x["total"]), f"{rs(hab)} por habitante")]
+            p = [f"Em {a}, a prefeitura e a câmara de {nome} gastaram {curto(x['total'])}, o que dá {rs(hab)} por habitante ({num(x['pop'])} moradores)."]
+            if cam:
+                cs.append(("Só a câmara municipal", curto(cam), f"{rs(cam / x['pop'])} por habitante"))
+                p.append(f"A câmara municipal custou {curto(cam)}, ou {rs(cam / x['pop'])} por habitante. Na cidade do meio da lista do estado, a câmara custou {rs(statistics.median(base[a]))} por habitante.")
+                if x["ver"]:
+                    cs.append(("Câmara, por vereador", curto(cam / x["ver"]), f"{num(x['ver'])} vereadores"))
+                    p.append(f"São {num(x['ver'])} vereadores: {curto(cam / x['ver'])} por vereador no ano. Esse valor inclui servidores, assessores e o funcionamento da câmara, e não só o salário.")
+            else:
+                p.append(f"O gasto da câmara de {a} não aparece aqui porque veio zerado ou fora do padrão no relatório oficial.")
+            n = notas.get((uf, str(m["id"])))
+            ind = ""
+            if n:
+                cs.append(("Nota das contas", f"{n['nota']} de 100", f"faixa {n['faixa']}"))
+                ind = (f"<h2>Nota das contas de {e(nome)}</h2><p>No <a href=\"/indice/?aba=cidades&amp;uf={u}\">Índice de Transparência e Governança</a>, {e(nome)} tem nota <b>{n['nota']} de 100</b>. "
+                       "A nota mede se a prefeitura entrega as contas no prazo e se os números fecham. Ela não diz se o gasto foi bom ou honesto.</p>")
+            t = tabela(["Ano", "Prefeitura e câmara", "Por habitante", "Só a câmara"],
+                       [[str(b), *([rs(y["total"]), rs(y["total"] / y["pop"])] if 1000 <= y["total"] / y["pop"] <= FAIXA_HAB[1] else [SEM] * 2), rs(y["camara"]) if y["camara"] else SEM] for b, y in sorted(m["anos"].items(), reverse=True)])
+            painel = f"/quanto-custa-municipios/{'' if uf == 'CE' else '?uf=' + u}#municipio/{m['id']}"
+            corpo = (cartoes(cs) + "".join(f"<p>{e(q)}</p>" for q in p) + f'<p><a class="fx-botao" href="{painel}">Ver a ficha completa de {e(nome)}</a></p>'
+                     + f"<h2>Ano a ano</h2>{t}<p class=\"fx-nota\">Valores empenhados (reservados para pagamento), sem corrigir pela inflação. São os números declarados pela própria prefeitura. Fonte: {fonte}.</p>"
+                     + ind + f'<p><a href="/cidades/{u}/">Outras cidades: {e(est)}</a></p>')
+            ok = FAIXA_HAB[0] <= hab <= FAIXA_HAB[1]
+            cam_txt = f", a câmara {curto(cam)}" if cam else ""
+            c = f"cidades/{u}/{s}/"
+            mudou += pagina(c, f"{nome} ({uf}): quanto gastam a prefeitura e a câmara", f"{nome} ({uf}) em {a}: prefeitura e câmara gastaram {curto(x['total'])}{cam_txt}. Veja o gasto por habitante, por vereador e ano a ano, com dados oficiais.",
+                            f"Quanto gastam a prefeitura e a câmara de {nome} ({uf})?", corpo, [("Cidades", "cidades/"), (est, f"cidades/{u}/")],
+                            {"@type": "City", "name": nome, "containedInPlace": {"@type": "State", "name": est}}, ok)
+            lista.append((nome, s))
+            if ok:
+                mapa.append(c)
+        mudou += pagina(f"cidades/{u}/", f"Quanto gastam as prefeituras e câmaras: {est}", f"Lista das {len(lista)} cidades do estado ({est}) com o gasto da prefeitura e da câmara municipal, por habitante e ano a ano.",
+                        f"Prefeituras e câmaras: {est}", f"<p>São {num(len(lista))} cidades. Escolha uma para ver quanto gastam a prefeitura e a câmara.</p>" + links(lista, f"/cidades/{u}/")
+                        + f'<p><a class="fx-botao" href="/quanto-custa-municipios/{"" if uf == "CE" else "?uf=" + u}">Comparar as cidades no painel</a></p>', [("Cidades", "cidades/")])
+        mapa.append(f"cidades/{u}/")
+    qtd = lambda u: sum(1 for _ in (RAIZ / "cidades" / u.lower()).glob("*/index.html"))
+    ufs = [(f"{NOMES[u]} ({num(qtd(u))} cidades)", u.lower()) for u in sorted(NOMES, key=lambda u: slug(NOMES[u])) if (RAIZ / "cidades" / u.lower() / "index.html").exists()]
+    todos = {**NOMES, "MG": "Minas Gerais", "RS": "Rio Grande do Sul", "PR": "Paraná", "ES": "Espírito Santo"}
+    faltam = sorted(n for u, n in todos.items() if u.lower() not in [x for _, x in ufs])
+    mudou += pagina("cidades/", "Quanto gasta a prefeitura da sua cidade? — Quanto Custa", f"Escolha o estado e a cidade para ver quanto gastam a prefeitura e a câmara municipal. Dados oficiais de {len(ufs)} estados.",
+                    "Quanto gasta a prefeitura da sua cidade?", f"<p>Aqui você encontra {num(sum(qtd(u) for _, u in ufs))} cidades de {len(ufs)} estados. Para cada uma, mostramos o gasto da prefeitura e da câmara municipal, o valor por habitante e por vereador, e a evolução desde {INICIO}.</p>"
+                    + "<h2>Escolha o estado</h2>" + links(ufs, "/cidades/") + (f'<p class="fx-nota">Ainda não publicados: {", ".join(faltam)}. O Distrito Federal não tem prefeitura nem câmara municipal.</p>' if faltam else ""), [])
+    return mapa, mudou
+
+
+def links(l: list[tuple[str, str]], raiz: str) -> str:
+    return '<ul class="fx-lista">' + "".join(f'<li><a href="{raiz}{s}/">{e(n)}</a></li>' for n, s in l) + "</ul>"
+
+
+# ------------------------------------------------------------------ deputados federais e senadores
+def politicos(casa: str, local: Path | None, hoje: date) -> tuple[list[str], int]:
+    dep = casa == "deputados"
+    f, chave, total = Fonte("quanto-custa-" + casa, local), casa, "custo_mandato" if dep else "custo"
+    pasta, grupo = ("deputados-federais", "Deputados federais") if dep else ("senadores", "Senadores")
+    pess, meses, falta = {}, {}, {}
+    for a in range(2009, hoje.year + 1):
+        r = f.get(f"{a}/resumo.json")
+        if not r:
+            if a < hoje.year:
+                raise RuntimeError(f"{casa} {a}: resumo indisponível")
+            continue
+        meses[a] = r["meses_decorridos"]
+        if dep:      # meses em que a Câmara ainda não tem a verba de gabinete de quase ninguém
+            falta[a] = [m + 1 for m in range(meses[a]) if sum(1 for x in r[chave] if x["mensal"]["gabinete"][m]) < 50]
+        for x in r[chave]:
+            pess.setdefault(x["id"], {})[a] = x
+    ult = max(meses)
+    atuais = {i: A for i, A in pess.items() if max(A) >= ult - 1}
+    mapa, mudou, lista, vistos = [f"{pasta}/"], 0, [], set()
+    for i, A in sorted(atuais.items(), key=lambda kv: (slug(kv[1][max(kv[1])]["nome"]), kv[0])):
+        fechados = [b for b in A if meses[b] >= 12]
+        a = max(fechados) if fechados and max(fechados) >= ult - 1 else max(A)      # ano completo é comparável; o corrente, não
+        x, c = A[a], A[a]["custos"]
+        n = A[max(A)]
+        nome, sig, s = n["nome"], f"{n['partido']}-{n['uf']}", slug(n["nome"])
+        s = s if s not in vistos else f"{s}-{x['uf'].lower()}-{i}"
+        vistos.add(s)
+        ate = f"em {a}" if meses[a] >= 12 else f"em {a}, até {MESES[meses[a]]}"
+        avisos = []
+        for b in sorted(A, reverse=True):
+            if falta.get(b) and b >= 2013:
+                fm = falta[b]
+                avisos.append(f"{b} sem {MESES[fm[0]]}" if len(fm) == 1 else f"{b} sem {MESES[fm[0]]} a {MESES[fm[-1]]}")
+        aviso = f" Verba de gabinete que ainda falta na nossa coleta: {'; '.join(avisos)}." if avisos else ""
+        aviso += " Antes de 2013 não há verba de gabinete na conta." if dep and min(A) < 2013 else ""
+        cota = c.get("cota_parlamentar" if dep else "ceaps") or 0
+        partes = [("Salário", c.get("salario") or 0), ("Cota parlamentar", cota)]
+        if dep:
+            partes += [("Verba de gabinete (assessores)", c.get("verba_gabinete") or 0), ("Auxílios", (c.get("auxilio_moradia") or 0) + (c.get("ajuda_de_custo") or 0))]
+        cs = [("Custo total " + ate, curto(x[total]), "salário, cota, gabinete e auxílios" if dep else "salário e cota parlamentar"),
+              ("Cota parlamentar", curto(cota), "passagens, divulgação, aluguel, combustível")]
+        if dep:
+            cs.append(("Verba de gabinete", curto(c.get("verba_gabinete") or 0), "salário dos assessores"))
+        cargo = {"M": "deputado federal", "F": "deputada federal"}.get(x.get("sexo"), "na Câmara dos Deputados") if dep else "no Senado Federal"
+        p = [f"{nome} ({sig}), {cargo}, custou {curto(x[total])} {ate}." + ("" if dep else " A conta soma salário e cota parlamentar; os funcionários do gabinete não entram.")]
+        maior = sorted(((v, k) for k, v in (x.get("categorias") or {}).items() if v > 0 and k not in ("Outros", "Sem nota no arquivo aberto")), reverse=True)[:3]
+        if maior:
+            p.append("Onde a cota foi mais usada: " + "; ".join(f"{k} ({curto(v)})" for v, k in maior) + ".")
+        t1 = tabela(["Tipo de gasto", "Valor " + ate], [[k, rs(v)] for k, v in partes])
+        t2 = tabela(["Ano", "Custo total", "Cota"], [[str(b) + ("" if meses[b] >= 12 else f" (até {MESES[meses[b]][:3]}.)"), rs(y[total]), rs(y["custos"].get("cota_parlamentar" if dep else "ceaps") or 0)] for b, y in sorted(A.items(), reverse=True)])
+        painel = f"/quanto-custa-{casa}/#{'dep' if dep else 'sen'}-{i}"
+        corpo = (cartoes(cs) + "".join(f"<p>{e(q)}</p>" for q in p) + f'<p><a class="fx-botao" href="{painel}">Ver a ficha completa, com as notas fiscais</a></p>'
+                 + f"<h2>De onde vem esse custo</h2>{t1}<h2>Ano a ano</h2>{t2}<p class=\"fx-nota\">Valores sem corrigir pela inflação. O ano pode ter menos de 12 meses de mandato.{aviso} Esses gastos são previstos em regra; aparecer aqui não indica irregularidade. "
+                 + f"Fonte: {'Câmara dos Deputados' if dep else 'Senado Federal'}, dados abertos.</p>" + f'<p><a href="/{pasta}/">Todos os nomes: {grupo.lower()}</a></p>')
+        cam = f"{pasta}/{s}/"
+        mudou += pagina(cam, f"{nome} ({sig}): quanto custa e onde gasta a cota", f"{nome} ({sig}) custou {curto(x[total])} {ate}. Veja salário, cota parlamentar{', gabinete' if dep else ''} e gastos ano a ano, com dados oficiais.",
+                        f"Quanto custa {nome} ({sig})?", corpo, [(grupo, f"{pasta}/")],
+                        {"@type": "Person", "name": nome, "memberOf": {"@type": "Organization", "name": "Câmara dos Deputados" if dep else "Senado Federal"}})
+        lista.append((f"{nome} ({sig})", s))
+        mapa.append(cam)
+    q = "um deputado federal" if dep else "um senador"
+    mudou += pagina(f"{pasta}/", f"{grupo}: quanto custa cada um — Quanto Custa", f"Lista de {grupo.lower()} em ordem alfabética, com o custo de cada um: salário, cota parlamentar{', gabinete' if dep else ''} e gastos ano a ano.",
+                    f"Quanto custa {q}? Lista de A a Z", f"<p>São {num(len(lista))} nomes que exerceram o mandato em {ult - 1} ou {ult}, com suplentes. Escolha um para ver o custo.</p>" + links(lista, f"/{pasta}/")
+                    + f'<p><a class="fx-botao" href="/quanto-custa-{casa}/">Comparar no painel</a></p>', [])
+    return mapa, mudou
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--local", type=Path)
+    a = ap.parse_args(argv)
+    hoje, mapa, falhou = date.today(), [], 0
+    for nome, prefixo, f in (("cidades", "cidades/", lambda: cidades(a.local, hoje)), ("deputados", "deputados-federais/", lambda: politicos("deputados", a.local, hoje)),
+                             ("senadores", "senadores/", lambda: politicos("senadores", a.local, hoje))):
+        try:
+            m, n = f()
+            print(f"{nome}: {len(m)} endereços no mapa, {n} páginas novas ou atualizadas")
+            mapa += m
+        except Exception as x:  # noqa: BLE001
+            falhou = 1
+            print(f"{nome}: falhou ({x!r}); páginas anteriores mantidas")
+            velho = RAIZ / "sitemap-fichas.xml"
+            mapa += [u for u in re.findall(rf"<loc>{SITE}(.*?)</loc>", velho.read_text("utf-8")) if u.startswith(prefixo)] if velho.exists() else []
+    (RAIZ / "sitemap-fichas.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                            + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in sorted(set(mapa))) + "</urlset>\n", "utf-8")
+    return falhou
+
+
+if __name__ == "__main__":
+    sys.exit(main())

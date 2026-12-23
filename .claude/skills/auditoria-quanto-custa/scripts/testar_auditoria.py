@@ -133,6 +133,8 @@ CASOS = [
     ("total dos devedores alterado", lambda c: c.js("quanto-custa-devedores/docs/dados/resumo.json", _soma(["total", 0], 1e9)), contas.demais, "Devedores: cada quadro", "base"),
     ("juros da dívida alterados", lambda c: c.js("quanto-custa-divida/docs/dados/divida.json", _soma(["resumo", "juros_12m"], 9000)), contas.demais, "Dívida pública", "juros"),
     ("incentivo de uma empresa alterado", lambda c: c.js("isencao-fiscal/docs/dados/empresas.json", lambda d: d[0].__setitem__(3, d[0][3] + 1e6)), contas.demais, "Incentivos: empresas", "empresas"),
+    ("valor errado na página própria de uma cidade", lambda c: c.txt(HUB + "/cidades/ce/sobral/index.html", lambda t: t.replace("29.785.338</td>", "39.785.338</td>")), contas.paginas, "ano fechado = painel", "39,785,338"),
+    ("valor errado na página própria de um deputado", lambda c: c.txt(HUB + "/deputados-federais/andre-figueiredo/index.html", lambda t: t.replace("2.763.605</td>", "3.763.605</td>")), contas.paginas, "ano fechado = painel", "3,763,605"),
     ("nota do índice alterada", lambda c: c.js(HUB + "/dados/indice.json", _soma(["municipios", 0, "nota"], -40)), contas.demais, "Índice: nota", ""),
     ("resposta do índice diferente do Tesouro", lambda c: c.js(HUB + "/dados/indice.json", _resp), contas.demais, "respostas = Ranking", "#X#"),
     ("desconto por retificação errado", lambda c: c.js(HUB + "/dados/indice.json", _desc), contas.demais, "respostas = Ranking", "#X#"),

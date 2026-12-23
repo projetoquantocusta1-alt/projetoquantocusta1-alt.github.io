@@ -8,7 +8,11 @@ import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
+from datetime import date
+
 from base import HUB, SO_DADOS, UFS, Registro, dados, ler, pasta, perto
+
+ANO_ATUAL = date.today().year
 
 
 def _do_site(r, raiz, repo):
@@ -322,4 +326,38 @@ def demais(raiz, _cfg):
         if not perto(v, z["total"] * z["fator_ipca"]):
             dif.append(f"senadores {a}")
     r.checar("Painel principal = deputados e senadores, ano a ano", dif, len(h) * 2, "AVISO")
+    return r.itens
+
+
+def paginas(raiz, _cfg):
+    """Páginas próprias de cidades e políticos: os valores da tabela 'ano a ano' são os dos painéis (o robô roda dias 2 e 16)."""
+    r = Registro("contas")
+    hub, linha = pasta(raiz, HUB), re.compile(r"<tr><td>(20\d\d)[^<]*</td><td>([^<]*)</td>(?:<td>[^<]*</td>)?<td>([^<]*)</td></tr>")
+    val = lambda t: None if "R$" not in t else (-1 if t[0] == "−" else 1) * int(re.sub(r"\D", "", t))
+    dif, orfas, n = [], [], 0
+    fontes = {}
+    for uf in ["CE", *UFS]:
+        R = ler(dados(raiz, "quanto-custa-municipios" + ("" if uf == "CE" else f"-{uf.lower()}")) / "resumo.json")
+        g, k = R["campos"].index("gasto_total"), R["campos"].index("camara")
+        for m in R["municipios"]:
+            fontes["municipio/" + (m["sim"] if uf == "CE" else m["ibge"]), uf] = {a: (l[g], l[k]) for a, l in m["anos"].items()}
+    for repo, ch, tot, cota, h in (("quanto-custa-deputados", "deputados", "custo_mandato", "cota_parlamentar", "dep-"), ("quanto-custa-senadores", "senadores", "custo", "ceaps", "sen-")):
+        for p in sorted(dados(raiz, repo).glob("20*/resumo.json")):
+            for x in ler(p)[ch]:
+                fontes.setdefault((h + str(x["id"]), ""), {})[p.parent.name] = (x[tot], x["custos"].get(cota) or 0)
+    for f in [*hub.glob("cidades/*/*/index.html"), *hub.glob("deputados-federais/*/index.html"), *hub.glob("senadores/*/index.html")]:
+        t = f.read_text("utf-8")
+        nome, alvo = "/".join(f.parts[len(hub.parts):-1]), re.search(r'class="fx-botao" href="[^"]*#([^"]+)"', t)
+        F = fontes.get((alvo[1], f.parts[-3].upper() if "cidades" in f.parts else "")) if alvo else None
+        if not F:
+            orfas.append(nome)
+            continue
+        for a, total, sub in linha.findall(t):
+            for v, o in ((val(total), F.get(a, (None, None))[0]), (val(sub), F.get(a, (None, None))[1])):
+                n += 1
+                if v is not None and (o is None or abs(v - o) > 1):
+                    dif.append(f"{nome} {a}: página {v:,} x painel {o}")
+    r.checar("Páginas próprias: nenhuma sem ficha no painel", orfas, len(fontes))
+    r.checar("Páginas próprias: ano fechado = painel", [d for d in dif if d.split()[1][:4] < str(ANO_ATUAL)], n)
+    r.checar("Páginas próprias: ano corrente em dia (diferença some na rodada dos dias 2 e 16)", [d for d in dif if d.split()[1][:4] == str(ANO_ATUAL)], n, "INFO")
     return r.itens

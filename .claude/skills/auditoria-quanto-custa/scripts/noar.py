@@ -1,6 +1,7 @@
 """8. SITE NO AR: o que o visitante vê é o que está nos dados? Páginas, links, telas de computador e celular."""
 import hashlib
 import json
+import random
 import re
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -61,7 +62,10 @@ def publicado(raiz, _cfg):
                 if u.startswith(SITE):
                     links.add(u)
                     vistos.setdefault(u, pg)
-    links |= {l for l in re.findall(r"<loc>(.*?)</loc>", (pasta(raiz, HUB) / "sitemap.xml").read_text("utf-8"))}
+    links |= {l for l in re.findall(r"<loc>(.*?)</loc>", (pasta(raiz, HUB) / "sitemap-principal.xml").read_text("utf-8"))}
+    links |= set(re.findall(r"<loc>(.*?)</loc>", (pasta(raiz, HUB) / "sitemap.xml").read_text("utf-8")))
+    # são milhares de páginas de cidades e políticos: no ar, confere uma amostra (os números de todas: contas.paginas)
+    links |= set(random.sample(re.findall(r"<loc>(.*?)</loc>", (pasta(raiz, HUB) / "sitemap-fichas.xml").read_text("utf-8")), 40))
     links = sorted(links)
     with ThreadPoolExecutor(8) as ex:
         cod = list(ex.map(lambda u: _baixa(u)[0], links))

@@ -15,7 +15,7 @@
           <a href="${R}quanto-custa-deputados/">Deputados federais<small>513 deputados · Câmara dos Deputados</small></a>
           <a href="${R}quanto-custa-deputados-estaduais/">Deputados estaduais<small>Ceará, Bahia, Rio Grande do Norte, Minas Gerais e Santa Catarina</small></a>
           <a href="${R}quanto-custa-senadores/">Senadores<small>81 senadores · Senado Federal</small></a>
-          <a href="${R}quanto-custa-municipios/">Prefeitos e vereadores<small>prefeituras e câmaras do Nordeste</small></a>
+          <a href="${R}quanto-custa-municipios/">Prefeitos e vereadores<small>gasto da prefeitura e da câmara da sua cidade</small></a>
         </div>
       </div>
       <div class="sub-menu" id="sub-div">

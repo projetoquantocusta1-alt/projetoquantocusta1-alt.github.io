@@ -74,6 +74,9 @@ Os 18 estados SICONFI: BA, PE, PB, RN, MA, PI, AL, SE (Nordeste) + GO, MT, MS (C
   - **CE (Alece):** verba VDP (CSV) + folha nominal. **BA (ALBA):** verba indenizatória nota a nota, sem folha (subsídio de lei).
   - **RN (ALRN):** API com token que o portal embute no código público; `coletor/alrn.py` **lê o token do site a cada run**.
   - **MG (ALMG):** verba indenizatória nota a nota do portal `almg.gov.br` (não da API); sem folha (subsídio = teto constitucional).
+- **Páginas próprias** (`robo/paginas.py`, `paginas.yml`, dias 2 e 16): `/cidades/<uf>/<cidade>/`, `/deputados-federais/<nome>/`, `/senadores/<nome>/`, com o
+  texto pronto no HTML para os buscadores. `sitemap.xml` aponta para `sitemap-principal.xml` (à mão) e `sitemap-fichas.xml` (do robô).
+  O número principal é o do último ano completo. Rodar o robô depois de publicar um estado novo.
 - **Índice de Transparência e Governança** (`/indice/`, prévia): nota 0–100 por órgão (Assembleias: critérios em
   `robo/indice_assembleias.json`; prefeituras: 12 perguntas em 3 temas — frequência, consistência, qualidade —
   com pesos iguais; dez vêm do Ranking do Siconfi/Tesouro, `robo/ranking_siconfi.py` → `dados/ranking_siconfi.json`, anual; duas dos nossos
