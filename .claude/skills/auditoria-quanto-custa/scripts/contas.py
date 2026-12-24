@@ -357,6 +357,13 @@ def paginas(raiz, _cfg):
                 n += 1
                 if v is not None and (o is None or abs(v - o) > 1):
                     dif.append(f"{nome} {a}: página {v:,} x painel {o}")
+    # listas de estados escritas à mão nas telas: RJ e SC ficaram semanas fora do ranking nacional da dívida
+    mun, falt = pasta(raiz, "quanto-custa-municipios") / "docs", []
+    for arq, var in (("todos.js", "const UF = {"), ("index.html", "var ESTADOS = {")):
+        t = (mun / arq).read_text("utf-8")
+        lista = t[t.index(var):].split("}", 1)[0]
+        falt += [f"{arq}: falta {u}" for u in ["CE", *UFS] if not re.search(rf"\b{u.lower()}:", lista)]
+    r.checar("Todos os estados aparecem no seletor e na lista nacional da dívida", falt, 2 * (len(UFS) + 1))
     r.checar("Páginas próprias: nenhuma sem ficha no painel", orfas, len(fontes))
     r.checar("Páginas próprias: ano fechado = painel", [d for d in dif if d.split()[1][:4] < str(ANO_ATUAL)], n)
     r.checar("Páginas próprias: ano corrente em dia (diferença some na rodada dos dias 2 e 16)", [d for d in dif if d.split()[1][:4] == str(ANO_ATUAL)], n, "INFO")

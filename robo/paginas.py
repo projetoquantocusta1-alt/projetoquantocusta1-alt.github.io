@@ -28,6 +28,7 @@ NOMES = {"CE": "Ceará", **SICONFI}
 MESES = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 # gasto por habitante fora disto costuma ser erro de preenchimento: a página existe, mas não é oferecida ao buscador
 FAIXA_HAB = (2000, 40000)
+MIN_HAB = 1000
 SEM = "sem valor confiável"
 MODELO = """<!doctype html>
 <html lang="pt-BR">
@@ -149,13 +150,14 @@ def cidades(local: Path | None, hoje: date) -> tuple[list[str], int]:
     for uf, L in D.items():
         est, u = NOMES[uf], uf.lower()
         L = [m for m in L if any(a >= ref - 1 for a in m["anos"])]
-        base = {a: [m["anos"][a]["camara"] / m["anos"][a]["pop"] for m in L if a in m["anos"] and m["anos"][a]["camara"]] for a in (ref, ref - 1)}
+        base = {a: [m["anos"][a]["camara"] / m["anos"][a]["pop"] for m in L if a in m["anos"] and m["anos"][a]["camara"]] for a in range(INICIO, ref + 1)}
         vistos, lista = set(), []
         for m in sorted(L, key=lambda m: slug(m["nome"])):
             s = slug(m["nome"])
             s = s if s not in vistos else f"{s}-{m['id']}"
             vistos.add(s)
-            a = max(m["anos"])
+            plaus = [b for b, y in m["anos"].items() if y["total"] / y["pop"] >= MIN_HAB]
+            a = max(plaus) if plaus else max(m["anos"])      # valor impossível de tão baixo não vira destaque
             x, nome, cam = m["anos"][a], m["nome"], m["anos"][a]["camara"]
             hab = x["total"] / x["pop"]
             fonte = "Tribunal de Contas do Estado do Ceará (TCE-CE)" if uf == "CE" else "Tesouro Nacional (Siconfi)"
@@ -169,6 +171,8 @@ def cidades(local: Path | None, hoje: date) -> tuple[list[str], int]:
                     p.append(f"São {num(x['ver'])} vereadores: {curto(cam / x['ver'])} por vereador no ano. Esse valor inclui servidores, assessores e o funcionamento da câmara, e não só o salário.")
             else:
                 p.append(f"O gasto da câmara de {a} não aparece aqui porque veio zerado ou fora do padrão no relatório oficial.")
+            if a < max(m["anos"]):
+                p.append(f"O destaque é {a} porque os valores enviados depois são baixos demais para uma prefeitura e não parecem confiáveis.")
             n = notas.get((uf, str(m["id"])))
             ind = ""
             if n:
@@ -176,7 +180,7 @@ def cidades(local: Path | None, hoje: date) -> tuple[list[str], int]:
                 ind = (f"<h2>Nota das contas de {e(nome)}</h2><p>No <a href=\"/indice/?aba=cidades&amp;uf={u}\">Índice de Transparência e Governança</a>, {e(nome)} tem nota <b>{n['nota']} de 100</b>. "
                        "A nota mede se a prefeitura entrega as contas no prazo e se os números fecham. Ela não diz se o gasto foi bom ou honesto.</p>")
             t = tabela(["Ano", "Prefeitura e câmara", "Por habitante", "Só a câmara"],
-                       [[str(b), *([rs(y["total"]), rs(y["total"] / y["pop"])] if 1000 <= y["total"] / y["pop"] <= FAIXA_HAB[1] else [SEM] * 2), rs(y["camara"]) if y["camara"] else SEM] for b, y in sorted(m["anos"].items(), reverse=True)])
+                       [[str(b), *([rs(y["total"]), rs(y["total"] / y["pop"])] if MIN_HAB <= y["total"] / y["pop"] <= FAIXA_HAB[1] else [SEM] * 2), rs(y["camara"]) if y["camara"] else SEM] for b, y in sorted(m["anos"].items(), reverse=True)])
             painel = f"/quanto-custa-municipios/?{'' if uf == 'CE' else 'uf=' + u + '&amp;'}ano={a}&amp;ipca=0#municipio/{m['id']}"
             corpo = (cartoes(cs) + "".join(f"<p>{e(q)}</p>" for q in p) + f'<p><a class="fx-botao" href="{painel}">Ver a ficha completa de {e(nome)}</a></p>'
                      + f"<h2>Ano a ano</h2>{t}<p class=\"fx-nota\">Valores empenhados (reservados para pagamento), sem corrigir pela inflação. São os números declarados pela própria prefeitura. Fonte: {fonte}.</p>"
@@ -196,11 +200,10 @@ def cidades(local: Path | None, hoje: date) -> tuple[list[str], int]:
         mapa.append(f"cidades/{u}/")
     qtd = lambda u: sum(1 for _ in (RAIZ / "cidades" / u.lower()).glob("*/index.html"))
     ufs = [(f"{NOMES[u]} ({num(qtd(u))} cidades)", u.lower()) for u in sorted(NOMES, key=lambda u: slug(NOMES[u])) if (RAIZ / "cidades" / u.lower() / "index.html").exists()]
-    todos = {**NOMES, "MG": "Minas Gerais", "RS": "Rio Grande do Sul", "PR": "Paraná", "ES": "Espírito Santo"}
-    faltam = sorted(n for u, n in todos.items() if u.lower() not in [x for _, x in ufs])
+    faltam = sorted(n for u, n in NOMES.items() if u.lower() not in [x for _, x in ufs])
     mudou += pagina("cidades/", "Quanto gasta a prefeitura da sua cidade? — Quanto Custa", f"Escolha o estado e a cidade para ver quanto gastam a prefeitura e a câmara municipal. Dados oficiais de {len(ufs)} estados.",
                     "Quanto gasta a prefeitura da sua cidade?", f"<p>Aqui você encontra {num(sum(qtd(u) for _, u in ufs))} cidades de {len(ufs)} estados. Para cada uma, mostramos o gasto da prefeitura e da câmara municipal, o valor por habitante e por vereador, e a evolução desde {INICIO}.</p>"
-                    + "<h2>Escolha o estado</h2>" + links(ufs, "/cidades/") + (f'<p class="fx-nota">Ainda não publicados: {", ".join(faltam)}. O Distrito Federal não tem prefeitura nem câmara municipal.</p>' if faltam else ""), [])
+                    + "<h2>Escolha o estado</h2>" + links(ufs, "/cidades/") + '<p class="fx-nota">' + (f'Ainda não publicados: {", ".join(faltam)}. ' if faltam else "") + "O Distrito Federal não tem prefeitura nem câmara municipal.</p>", [])
     return mapa, mudou
 
 
