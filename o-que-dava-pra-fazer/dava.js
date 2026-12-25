@@ -16,11 +16,12 @@ if (!D || !D.anos || !R) { $("#dv-txt").textContent = "Os números ainda estão 
 
 const anos = Object.keys(D.anos).sort(), cheios = anos.filter((a) => D.anos[a].meses >= 12), usa = new Set(GR.map(([g]) => g));
 let ano = cheios[cheios.length - 1] || anos[anos.length - 1], p = D.percentual;
-const val = (a, g, q) => D.anos[a][q][g] || 0, gasto = (a, g) => val(a, g, "deputados") + val(a, g, "senadores");
+const TODOS = "todos";   // soma de todos os anos (já em valores de hoje)
+const val = (a, g, q) => a === TODOS ? anos.reduce((s, x) => s + (D.anos[x][q][g] || 0), 0) : D.anos[a][q][g] || 0, gasto = (a, g) => val(a, g, "deputados") + val(a, g, "senadores");
 const base = (a) => GR.reduce((s, [g]) => s + (usa.has(g) ? gasto(a, g) : 0), 0);
-const quando = (a) => D.anos[a].meses >= 12 ? a : `${a} (até ${MES[D.anos[a].meses]})`;
+const quando = (a) => a === TODOS ? `${anos[0]} a ${quando(anos[anos.length - 1])}` : D.anos[a].meses >= 12 ? a : `${a} (até ${MES[D.anos[a].meses]})`;
 
-$("#dv-ano").innerHTML = anos.slice().reverse().map((a) => `<option value="${a}">${quando(a)}</option>`).join("");
+$("#dv-ano").innerHTML = `<option value="${TODOS}">Todos os anos</option>` + anos.slice().reverse().map((a) => `<option value="${a}">${quando(a)}</option>`).join("");
 $("#dv-pct").value = Math.round(p * 100);
 $("#dv-grupos").innerHTML = GR.map(([g, n]) => `<label class="dv-g"><input type="checkbox" data-g="${g}" checked><span class="dv-n">${n}</span><b class="num" data-v></b><span class="dv-tr"><i data-d></i><i data-s></i></span></label>`).join("");
 const parcial = anos.find((a) => D.anos[a].meses < 12);
@@ -29,7 +30,7 @@ if (parcial) $("#dv-parcial").textContent = `${parcial} ainda não acabou: a bar
 function pintar() {
   const B = base(ano), exc = B * p, pct = nf(p * 100) + "%";
   $("#dv-ano").value = ano; $("#dv-pct-rot").textContent = pct;
-  $("#dv-selo").textContent = `${pct} do gasto em ${quando(ano)}`;
+  $("#dv-selo").textContent = `${pct} do gasto ${ano === TODOS ? "de" : "em"} ${quando(ano)}`;
   $("#dv-valor").textContent = curto(exc);
   $("#dv-txt").textContent = B > 0 ? `Deputados federais e senadores gastaram ${curto(B)} com os itens marcados abaixo. ${pct} disso daria para:` : "Marque ao menos um item abaixo.";
   const n = (x) => (x >= 10 ? nf(Math.floor(x)) : nf(Math.floor(x * 10) / 10, 1));
@@ -45,7 +46,7 @@ function pintar() {
     el.querySelector("[data-d]").style.width = 100 * Math.max(0, val(ano, g, "deputados")) / mx + "%"; el.querySelector("[data-s]").style.width = 100 * Math.max(0, val(ano, g, "senadores")) / mx + "%";
     el.title = `Deputados: ${curto(val(ano, g, "deputados"))} · Senadores: ${curto(val(ano, g, "senadores"))}`; });
   const ma = Math.max(1, ...anos.map(base));
-  $("#dv-anos").innerHTML = anos.map((a) => `<button type="button" data-a="${a}" class="${a === ano ? "sel" : ""}${D.anos[a].meses < 12 ? " parc" : ""}" aria-label="${quando(a)}: ${curto(base(a))}" aria-pressed="${a === ano}"><span class="dv-av num">${nf(base(a) / 1e6)}</span><i style="height:${Math.round(130 * base(a) / ma)}px"></i><span>${a.slice(2)}</span></button>`).join("");
+  $("#dv-anos").innerHTML = anos.map((a) => `<button type="button" data-a="${a}" class="${a === ano || ano === TODOS ? "sel" : ""}${D.anos[a].meses < 12 ? " parc" : ""}" aria-label="${quando(a)}: ${curto(base(a))}" aria-pressed="${a === ano}"><span class="dv-av num">${nf(base(a) / 1e6)}</span><i style="height:${Math.round(130 * base(a) / ma)}px"></i><span>${a.slice(2)}</span></button>`).join("");
 }
 $("#dv-ano").onchange = (e) => { ano = e.target.value; pintar(); };
 $("#dv-pct").oninput = (e) => { p = e.target.value / 100; pintar(); };
