@@ -33,7 +33,7 @@
           <a href="${R}isencao-fiscal/">Incentivos fiscais<small>quem deixa de pagar · renúncias da Receita</small></a>
         </div>
       </div>` +
-      link(`${R}o-que-dava-pra-fazer/`, "O que dava pra fazer?") + link(`${R}metodologia/`, "Metodologia") +
+      link(`${R}quanto-custa-emendas/`, "Emendas") + link(`${R}o-que-dava-pra-fazer/`, "O que dava pra fazer?") + link(`${R}metodologia/`, "Metodologia") +
       link(`${R}sobre/`, "Sobre") + link(`${R}privacidade/`, "Privacidade");
   }
 

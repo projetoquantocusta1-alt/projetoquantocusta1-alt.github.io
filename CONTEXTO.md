@@ -32,11 +32,13 @@ O dono **não é programador**: responder sempre em **português simples**. Publ
 | `quanto-custa-deputados-estaduais` | Deputados estaduais: **CE, BA, RN, MG, SC** | portais das Assembleias |
 | `quanto-custa-divida` | Dívida pública (BC: SGS, Demab, Focus, IF.data) | Banco Central |
 | `quanto-custa-devedores` | Devedores da União (Dívida Ativa) | PGFN |
+| `quanto-custa-emendas` | Emendas parlamentares: político → emenda → cidade → CNPJ (robô às terças) | CGU |
 | `quanto-custa-nucleo` | núcleo comum | — |
 
 São os 25 estados do Tesouro (SICONFI); com o Ceará (TCE-CE), o site cobre os 26 estados. O DF não tem município.
 **Endereços:** `/`, `/indice/`, `/quanto-custa-deputados/`, `/quanto-custa-senadores/`, `/quanto-custa-municipios/`
-(+`?uf=<uf>`), `/quanto-custa-deputados-estaduais/` (+`?uf=ba|rn|mg`), `/quanto-custa-divida/`, `/quanto-custa-devedores/`.
+(+`?uf=<uf>`), `/quanto-custa-deputados-estaduais/` (+`?uf=ba|rn|mg`), `/quanto-custa-divida/`, `/quanto-custa-devedores/`, `/quanto-custa-emendas/`
+(+`#politico-<id>`, `#cnpj-<raiz>`, `#cidade-<ibge>`), `/o-que-dava-pra-fazer/`, `/metodologia/`.
 
 ## 3. Regras do projeto (valem para tudo; detalhe em PLANO.md)
 
@@ -143,6 +145,9 @@ sites do governo continuam bloqueados; para eles vale o que está abaixo.
   população, fechado(1/0)]}` (população vem do próprio RGF). O ranking no site usa o **ano do filtro** via `por_ano`;
   `acima`/`alerta` saem do % (120% teto, 108% alerta). Dado antigo sem `por_ano` cai no ano mais recente (fallback no JS).
   Estado só passa a trocar de ano no filtro **depois de re-coletar** com o código novo (daí disparar os `atualizar.yml`).
+- **Emendas: o Banco do Brasil é só intermediário.** Até 2024 a CGU põe em nome dele quase todo o repasse da Saúde; o destino só
+  aparece de 2025 em diante. Por isso total de cidade/estado até 2024 é menor que o real, e o site avisa. Político com o mesmo nome
+  de outro: decidir pelo ano do mandato e pelo estado das emendas (caso Pedro Chaves, GO e MS).
 - **Casos que NÃO são erro** (o dono mandou manter): câmara "zerada/negativa" (já excluída da soma); "liquidado >
   empenhado" (restos a pagar); custo por vereador alto nas capitais; empenhado do ano em andamento ≈ ano fechado
   (empenham o ano todo no começo); cobertura baixa só depois de

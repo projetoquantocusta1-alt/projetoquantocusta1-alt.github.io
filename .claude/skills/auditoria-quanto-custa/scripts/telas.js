@@ -13,7 +13,7 @@ const srv = http.createServer((q, r) => {
   r.writeHead(200, { "content-type": TIPO[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });
 const PAGS = ["", "esferas/", "cidades/", "cidades/ce/", "cidades/ce/fortaleza/", "deputados-federais/", "senadores/", "indice/", "indice/?aba=cidades", "sobre/", "metodologia/", "o-que-dava-pra-fazer/", "privacidade/", "quanto-custa-deputados/", "quanto-custa-senadores/", "quanto-custa-deputados-estaduais/",
-  "quanto-custa-municipios/", "quanto-custa-municipios/?uf=todos", "quanto-custa-municipios/fornecedores.html", "quanto-custa-devedores/", "quanto-custa-divida/", "isencao-fiscal/",
+  "quanto-custa-municipios/", "quanto-custa-municipios/?uf=todos", "quanto-custa-municipios/fornecedores.html", "quanto-custa-devedores/", "quanto-custa-divida/", "isencao-fiscal/", "quanto-custa-emendas/", "quanto-custa-emendas/#cidade-2312908",
   ...UFS.split(",").filter(Boolean).map((u) => `quanto-custa-municipios/?uf=${u}`)];
 const J = (...p) => JSON.parse(fs.readFileSync(path.join(...p), "utf8"));
 // valores que a tela tem de mostrar: texto exato que sai do arquivo de dados
