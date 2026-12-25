@@ -65,6 +65,13 @@ def rodar(raiz, _cfg):
            and not any("privacidade" in f.read_text("utf-8") for f in [*p.glob("*.py"), *(p / "coletor").glob("*.py")])]
     r.checar("Todo robô que grava fornecedor usa o mascarador de CPF", sem, len(ps))
     velho = [f"{x}/{f.relative_to(p)}" for x, p in ps.items() for f in [*(p if x == HUB else p / "docs").glob("*.html"), *(p if x == HUB else p / "docs").glob("*.js")] if "Sociedade do Progresso" in f.read_text("utf-8", "ignore")]
+    # sem .nojekyll o GitHub Pages não publica arquivo que começa com "_": some do site, mas existe na cópia local
+    some = []
+    for p in ps.values():
+        w = p / "docs" if (p / "docs").is_dir() else p
+        if not (w / ".nojekyll").exists():
+            some += [f"{p.name}/{f.relative_to(w)}" for f in w.rglob("_*") if ".git" not in f.parts and "__pycache__" not in f.parts]
+    r.checar("Nenhum arquivo do site é ignorado pelo GitHub Pages (nome com _ sem .nojekyll)", some, len(ps))
     r.checar("Nenhuma página com a assinatura antiga do projeto", velho, len(ps))
     siconfi = [p for x, p in ps.items() if re.search(r"municipios-..$", x)]
     r.checar("Robôs estaduais pedem também o relatório simplificado", [p.name for p in siconfi if "Simplificado" not in (p / "coletor/siconfi.py").read_text("utf-8")], len(siconfi))

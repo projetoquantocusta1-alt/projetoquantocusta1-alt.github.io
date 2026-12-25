@@ -14,6 +14,9 @@
 | Recoleta de um ano fechado atualizou a cota de cada deputado, mas não as notas (22/12/2026) | O robô só regravava notas uma vez por semana | contas: auditoria nota a nota do site. Rode a auditoria também DEPOIS de recoletar |
 | Gasto total do Ceará na lista nunca era comparado com a ficha | Só a câmara era | contas: Ceará |
 | Devedores e Dívida ainda assinavam com o nome antigo do projeto | Ninguém comparava os textos entre os sites; apareceu olhando as imagens das telas | código: assinatura antiga |
+| Aba Fornecedores de São Paulo nunca apareceu no ar (até 25/12/2026) | O arquivo existe, mas o GitHub Pages ignora nome com `_` sem `.nojekyll`; na cópia local funcionava | código: arquivo com `_` sem `.nojekyll` |
+| R$ 40 mi de passagens dos deputados como "sem nota": a Câmara publica o arquivo de 2026 ora com, ora sem as passagens SIGEPA | Era só AVISO e o total batia (vem da página oficial) | plausibilidade: notas explicam 95% da cota; o robô guarda as passagens e completa |
+| Cidade que já entregou continuava em "Quem não prestou contas" no painel | O estado corrige a cada 2 h; o painel rodava 3 vezes por dia | acusações: lista só com falta confirmada; painel roda também de madrugada |
 
 **Padrões por trás deles**
 - Ausência de dado tratada como fato. Pergunte sempre: o robô não achou ou não existe?

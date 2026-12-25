@@ -28,13 +28,13 @@ O dono **não é programador**: responder sempre em **português simples**. Publ
 | `quanto-custa-deputados` | Deputados federais | Câmara (dados abertos) |
 | `quanto-custa-senadores` | Senadores (+ `sondar.py`/`sondagem.yml`, ver §6) | Senado |
 | `quanto-custa-municipios` | **Página única das prefeituras** (seletor de estado) + **Ceará** | TCE-CE (nota a nota) |
-| `quanto-custa-municipios-<uf>` | Prefeituras por estado — **18 estados** (NE + Centro-Oeste + Norte) | **SICONFI / Tesouro** |
-| `quanto-custa-deputados-estaduais` | Deputados estaduais: **CE, BA, RN, MG** | portais das Assembleias |
+| `quanto-custa-municipios-<uf>` | Prefeituras por estado — **25 estados** (todos, menos o Ceará, que tem robô próprio) | **SICONFI / Tesouro** |
+| `quanto-custa-deputados-estaduais` | Deputados estaduais: **CE, BA, RN, MG, SC** | portais das Assembleias |
 | `quanto-custa-divida` | Dívida pública (BC: SGS, Demab, Focus, IF.data) | Banco Central |
 | `quanto-custa-devedores` | Devedores da União (Dívida Ativa) | PGFN |
 | `quanto-custa-nucleo` | núcleo comum | — |
 
-Os 18 estados SICONFI: BA, PE, PB, RN, MA, PI, AL, SE (Nordeste) + GO, MT, MS (Centro-Oeste) + AC, AM, AP, PA, RO, RR, TO (Norte).
+São os 25 estados do Tesouro (SICONFI); com o Ceará (TCE-CE), o site cobre os 26 estados. O DF não tem município.
 **Endereços:** `/`, `/indice/`, `/quanto-custa-deputados/`, `/quanto-custa-senadores/`, `/quanto-custa-municipios/`
 (+`?uf=<uf>`), `/quanto-custa-deputados-estaduais/` (+`?uf=ba|rn|mg`), `/quanto-custa-divida/`, `/quanto-custa-devedores/`.
 

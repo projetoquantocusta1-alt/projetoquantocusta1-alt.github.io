@@ -2,6 +2,7 @@ name: Mensageiro (totais do hub)
 
 on:
   schedule:
+    - cron: "7 7 * * *"     # 04:07 — depois da rodada da madrugada dos estados (tira logo quem entregou)
     - cron: "47 11 * * *"   # 08:47 em Brasília — depois de deputados e senadores
     - cron: "7 15 * * *"    # 12:07 — depois do robô dos municípios (TCE)
     - cron: "37 21 * * *"   # 18:37 — rodada de reforço

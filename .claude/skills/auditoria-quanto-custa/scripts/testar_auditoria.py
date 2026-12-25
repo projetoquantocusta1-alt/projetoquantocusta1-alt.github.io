@@ -136,6 +136,7 @@ CASOS = [
     ("valor errado na página própria de uma cidade", lambda c: c.txt(HUB + "/cidades/ce/sobral/index.html", lambda t: t.replace("29.785.338</td>", "39.785.338</td>")), contas.paginas, "ano fechado = painel", "39,785,338"),
     ("valor errado na página própria de um deputado", lambda c: c.txt(HUB + "/deputados-federais/andre-figueiredo/index.html", lambda t: t.replace("2.763.605</td>", "3.763.605</td>")), contas.paginas, "ano fechado = painel", "3,763,605"),
     ("estado fora da lista nacional da dívida", lambda c: c.txt("quanto-custa-municipios/docs/todos.js", lambda t: t.replace(', sc: "Santa Catarina"', "")), contas.paginas, "Todos os estados", "falta SC"),
+    ("arquivo do site ignorado pelo GitHub Pages", lambda c: c.txt("quanto-custa-devedores/docs/dados/_x.json", lambda t: "[]"), codigo.rodar, "ignorado pelo GitHub Pages", "_x.json"),
     ("nota do índice alterada", lambda c: c.js(HUB + "/dados/indice.json", _soma(["municipios", 0, "nota"], -40)), contas.demais, "Índice: nota", ""),
     ("resposta do índice diferente do Tesouro", lambda c: c.js(HUB + "/dados/indice.json", _resp), contas.demais, "respostas = Ranking", "#X#"),
     ("desconto por retificação errado", lambda c: c.js(HUB + "/dados/indice.json", _desc), contas.demais, "respostas = Ranking", "#X#"),
