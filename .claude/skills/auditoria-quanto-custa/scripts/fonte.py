@@ -146,7 +146,7 @@ def camara(raiz, cfg):
 def senado(raiz, cfg):
     r = Registro("fonte oficial")
     ano = time.gmtime().tm_year
-    for a in cfg.get("anos") or (ano - 1, random.Random(cfg["semente"]).randint(2009, ano - 2)):
+    for a in cfg.get("anos") or (ano - 1, ano - 2, ano - 3, random.Random(cfg["semente"]).randint(2009, ano - 4)):
         try:
             t = baixar(f"https://www.senado.leg.br/transparencia/LAI/verba/despesa_ceaps_{a}.csv", 90).decode("latin-1")
         except Indisponivel as e:
@@ -156,7 +156,8 @@ def senado(raiz, cfg):
         soma = n = pulou = 0
         por = defaultdict(float)
         for l in csv.DictReader(io.StringIO(t[i:]), delimiter=";"):
-            v = (l.get("VALOR_REEMBOLSADO") or "").strip()
+            # linha quebrada na origem (falta uma coluna, 2 casos em 2015): o valor cai em DETALHAMENTO e o código em VALOR
+            v = (l.get("VALOR_REEMBOLSADO" if l.get("COD_DOCUMENTO") is not None else "DETALHAMENTO") or "").strip()
             if re.fullmatch(r"-?(?=[\d,])[\d.]*(,\d{1,2})?", v):
                 x = float(v.replace(".", "").replace(",", "."))
                 soma += x
