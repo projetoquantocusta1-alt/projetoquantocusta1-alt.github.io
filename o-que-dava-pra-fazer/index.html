@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que dava pra fazer com o dinheiro da cota? — Quanto Custa</title>
+<meta name="description" content="Quanto deputados federais e senadores gastam com passagens, combustível, divulgação, alimentação, hospedagem e locomoção, e quantas escolas, postos de saúde e hospitais esse dinheiro pagaria.">
+<link rel="icon" href="https://quantocustaum.com/marca/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="O que dava pra fazer com o dinheiro da cota? — Quanto Custa">
+<meta property="og:description" content="Quanto deputados federais e senadores gastam com passagens, combustível, divulgação, alimentação, hospedagem e locomoção, e quantas escolas, postos de saúde e hospitais esse dinheiro pagaria.">
+<meta property="og:image" content="https://quantocustaum.com/og.png">
+<meta property="og:url" content="https://quantocustaum.com/o-que-dava-pra-fazer/">
+<link rel="canonical" href="https://quantocustaum.com/o-que-dava-pra-fazer/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://quantocustaum.com/hub.css?v=24">
+<link rel="stylesheet" href="https://quantocustaum.com/marca/tokens.css?v=1">
+<link rel="stylesheet" href="https://quantocustaum.com/marca/marca.css?v=1">
+<style>
+.dv .largura { padding-bottom: 20px; } .dv h2.sec { margin-top: 34px; } .dv h3 { margin: 18px 0 6px; color: var(--marinho); }
+.dv-ctl { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; margin-bottom: 14px; }
+.dv-ctl select { font: inherit; padding: 7px 10px; border: 1px solid var(--linha, #CBD5E1); border-radius: 8px; background: #fff; }
+.dv-faixa { flex: 1 1 280px; } .dv-faixa input { display: block; width: 100%; accent-color: #c4161c; }
+.dv-leg { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; margin: 10px 0; } .dv-leg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; }
+.dv-grupos { display: grid; gap: 6px; }
+.dv-g { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--linha, #DDE4EC); border-radius: 10px; cursor: pointer; background: #fff; }
+.dv-g input { width: 18px; height: 18px; accent-color: var(--azul); } .dv-g.fora { opacity: .5; }
+.dv-tr { grid-column: 2 / -1; display: flex; gap: 2px; height: 8px; } .dv-tr i { display: block; height: 100%; border-radius: 3px; } .dv-tr [data-d] { background: var(--dep); } .dv-tr [data-s] { background: var(--sen); }
+.dv-anos { display: flex; align-items: flex-end; gap: 4px; margin-top: 12px; }
+.dv-anos button { flex: 1 1 0; min-width: 0; border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: var(--suave); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.dv-anos i { display: block; width: 100%; max-width: 44px; background: var(--azul); border-radius: 4px 4px 0 0; } .dv-anos .parc i { opacity: .5; } .dv-anos .sel i { background: #c4161c; } .dv-anos .sel { font-weight: 700; color: var(--tinta); }
+.dv-av { font-size: 11px; } .dv-lim li, .dv-fontes li { margin-bottom: 6px; line-height: 1.5; } .dv-fontes { font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .dv-anos { gap: 2px; } .dv-anos button { font-size: 10px; } .dv-av { font-size: 9px; } }
+</style>
+</head>
+<body>
+<header class="topo"><div class="topo-in"><a class="marca" href="https://quantocustaum.com/"><img class="marca-logo" src="https://quantocustaum.com/marca/logo-horizontal-negativo.svg" alt="Quanto Custa?" width="164" height="30"></a>
+<button class="hamb" id="hamb" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+<nav id="menu" data-auto><a href="https://quantocustaum.com/">← Início</a></nav></div></header>
+<main class="dv">
+<section class="hero">
+<h1>O que dava pra fazer?</h1>
+<p class="sub-hero">O que deputados federais e senadores gastam da cota com viagens, transporte, comida e divulgação, comparado com escolas, postos de saúde, hospitais e Bolsa Família.</p>
+</section>
+<section class="largura">
+<div class="dv-ctl">
+  <label>Ano <select id="dv-ano"></select></label>
+  <label class="dv-faixa">Quanto disso você considera evitável? <b id="dv-pct-rot">80%</b>
+    <input type="range" id="dv-pct" min="10" max="100" step="5" value="80"></label>
+</div>
+<div class="dava">
+  <div class="dava-esq">
+    <p class="dava-selo" id="dv-selo"></p>
+    <div class="dava-valor num" id="dv-valor">—</div>
+    <p class="dava-txt" id="dv-txt" aria-live="polite">Carregando…</p>
+  </div>
+  <div class="dava-itens" id="dv-itens"></div>
+</div>
+<p class="dava-nota">Comparação ilustrativa, não um cálculo oficial de desperdício: são despesas permitidas por lei. Os 80% são uma escolha do projeto; mova o controle para usar a porcentagem que você acha justa.</p>
+
+<h2 class="sec">O que entra na conta</h2>
+<p class="sub">Desmarque o que você não quer contar. Valores de hoje, corrigidos pela inflação.</p>
+<div class="dv-leg"><span><i style="background:var(--dep)"></i>Deputados federais</span><span><i style="background:var(--sen)"></i>Senadores</span></div>
+<div class="dv-grupos" id="dv-grupos"></div>
+
+<h2 class="sec">Ano a ano</h2>
+<p class="sub">Soma dos gastos marcados acima, em <b>milhões de reais</b>, valores de hoje. Toque numa barra para ver o ano. <span id="dv-parcial"></span></p>
+<div class="dv-anos" id="dv-anos"></div>
+
+<h2 class="sec">Fontes e limites</h2>
+<ul class="dv-lim">
+<li>Os gastos vêm da cota parlamentar publicada pela <b>Câmara dos Deputados</b> e pelo <b>Senado Federal</b>.</li>
+<li>O <b>Senado</b> junta locomoção, hospedagem, alimentação e combustível num só tipo de gasto. Não dá para separar, por isso aparece numa linha própria.</li>
+<li><b>Locomoção</b> inclui aluguel de veículos, fretamento de aviões e barcos e passagens de ônibus e barco. <b>Táxi e aplicativos</b> vêm junto com pedágio e estacionamento, porque a Câmara publica assim.</li>
+<li>Os dados abertos só separam o táxi a partir de 2013 (deputados) e as passagens aéreas a partir de 2011 (senadores). Por isso os primeiros anos podem estar abaixo do real.</li>
+<li>Fica de fora o que a Câmara publica <b>sem nota</b>, porque não dá para saber o que foi. Deputados estaduais, prefeituras e câmaras municipais também não entram: cada um classifica o gasto de um jeito.</li>
+</ul>
+<h3>Quanto custa cada coisa</h3>
+<div class="dv-fontes" id="dv-fontes"></div>
+<p class="sub">Veja também por político: <a href="https://quantocustaum.com/quanto-custa-deputados/?pag=dava">deputados federais</a> · <a href="https://quantocustaum.com/quanto-custa-senadores/#dava">senadores</a> · <a href="https://quantocustaum.com/metodologia/#dava">metodologia</a></p>
+</section>
+</main>
+<footer class="rodape">Quanto Custa · projeto independente, sem vínculo com nenhum órgão público · <a href="https://quantocustaum.com/sobre/">Sobre</a> · <a href="https://quantocustaum.com/privacidade/">Privacidade</a> · <a href="https://github.com/projetoquantocusta1-alt/projetoquantocusta1-alt.github.io/issues">Pedir correção</a> · <a href="https://github.com/projetoquantocusta1-alt">Código aberto</a></footer>
+<script src="../referencias.js?v=2"></script>
+<script src="../menu.js?v=4"></script>
+<script src="dava.js?v=1"></script>
+<script src="../doacao.js?v=2" defer></script>
+</body>
+</html>

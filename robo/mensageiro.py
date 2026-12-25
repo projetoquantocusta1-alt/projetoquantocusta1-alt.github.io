@@ -40,10 +40,12 @@ RAW = "https://raw.githubusercontent.com/" + CONTA + "/{repo}/main/docs/dados/{c
 USER_AGENT = "ProjetoQuantoCusta/1.0 (painel de transparencia com dados abertos)"
 CADEIRAS = {"deputados": 513, "senadores": 81}
 
-# "O que dava pra fazer?": mesma regra provisória dos sites (80% destes grupos da cota)
+# "O que dava pra fazer?": tipos de gasto da cota definidos pelo dono do projeto em 25/12/2026. Fica de fora o que a
+# Câmara publica sem nota (não dá para saber o que foi). O Senado junta quatro tipos num só, que não dá para separar.
+DAVA_DEP = {"passagens": r"passagens a[ée]reas", "combustivel": r"combust", "divulgacao": r"divulga", "alimentacao": r"aliment",
+            "hospedagem": r"hosped", "taxi": r"t[aá]xi", "locomocao": r"ve[ií]cul|fretamento|passagens terrestres"}
+DAVA_SEN = {"passagens": r"passage", "divulgacao": r"divulga", "senado_junto": r"locomo"}
 EXCESSO_PCT = 0.80
-GRUPOS_DEP = r"passage|ve[ií]cul|combust|fretamento|t[aá]xi|ped[aá]gio|sem nota|aliment|hosped|divulga"
-GRUPOS_SEN = r"locomo|passage|divulga"
 
 
 # ------------------------------------------------------------------ leitura
@@ -92,6 +94,12 @@ def ritmo(ano: int, ja: float, meses: int, restante: float | None = None) -> dic
             "por_seg": round(restante / segundos_restantes(ano, meses), 4), "teto": r2(ja + restante)}
 
 
+def dava_ano(x: dict, grupos: dict, cats: dict) -> dict:
+    """Gasto de um ano em cada grupo do "O que dava pra fazer?", em valores de hoje."""
+    f = x.get("fator_ipca") or 1
+    return {"meses": x.get("meses_decorridos") or 0, "grupos": {g: r2(soma_categorias(cats, rx) * f) for g, rx in grupos.items()}}
+
+
 def soma_categorias(cats: dict, regex: str) -> float:
     rx = re.compile(regex, re.I)
     return sum(v for k, v in (cats or {}).items() if rx.search(k))
@@ -115,7 +123,6 @@ def deputados(f: Fonte, ano: int) -> dict:
     pres = f.get(f"{ano}/presenca.json") or {}
     dias = sum(v.get("dias", 0) for v in (pres.get("deputados") or {}).values())
     faltas = sum(v.get("faltas", 0) for v in (pres.get("deputados") or {}).values())
-    base = soma_categorias(ult.get("categorias"), GRUPOS_DEP) * (ult.get("fator_ipca") or 1) if ult else 0
     return {
         "ano": ano, "total_ano": r2(ja), "previsto_ano": cont["teto"], "meses": md, "contador": cont,
         "historico": [[a["ano"], r2(a.get("total_corrigido") or a.get("total")), a.get("meses_decorridos") == 12] for a in sorted(hist, key=lambda a: a["ano"])],
@@ -124,7 +131,7 @@ def deputados(f: Fonte, ano: int) -> dict:
         "por_cadeira": {"ano": ult["ano"], "valor": r2(ult["total_corrigido"] / CADEIRAS["deputados"])} if ult else None,
         "fator_ipca": r.get("fator_ipca"),   # IPCA do ano em andamento (o hub mostra os valores do ano em valores de hoje)
         "faltas_plenario": round(faltas / dias, 4) if dias else None,
-        "dava": {"ano": ult["ano"], "base": r2(base)} if ult else None,
+        "dava": {str(a["ano"]): dava_ano(a, DAVA_DEP, a.get("categorias")) for a in hist},
         "atualizado_em": meta.get("atualizado_em"), "url": SITE.format(repo=REPOS["deputados"]),
     }
 
@@ -139,28 +146,28 @@ def senadores(f: Fonte, ano: int) -> dict:
     pv = r.get("previsao") or {}
     # usa a previsão do próprio site dos senadores (salário dos meses que faltam + 13º + cota no ritmo do ano)
     cont = ritmo(ano, r.get("total") or 0, md, pv.get("restante") if pv.get("restante") is not None and md < 12 else None)
-    hist, ult = [], None
+    hist, ult, dv = [], None, {}
     for a in anos:
         x = f.get(f"{a}/resumo.json")
         if not x:
             continue
         fechado = bool(x.get("fechado")) or a < ano
+        cats: dict = {}
+        for s in x.get("senadores") or []:
+            for k, v in (s.get("categorias") or {}).items():
+                cats[k] = cats.get(k, 0) + v
+        dv[str(a)] = dava_ano(x, DAVA_SEN, cats)
         hist.append([a, r2((x.get("total") or 0) * (x.get("fator_ipca") or 1)), fechado])
         if fechado and a < ano:
             ult = x
     maior = max(r.get("senadores") or [], key=lambda s: (s.get("custos") or {}).get("ceaps", 0), default=None)
-    base = 0.0
-    if ult:
-        for s in ult.get("senadores") or []:
-            base += soma_categorias(s.get("categorias"), GRUPOS_SEN)
-        base *= ult.get("fator_ipca") or 1
     return {
         "ano": ano, "total_ano": r2(r.get("total")), "previsto_ano": cont["teto"], "meses": md, "contador": cont,
         "historico": hist, "desde": anos[0] if anos else ano, "cadeiras": CADEIRAS["senadores"],
         "cota_ano": r2(r.get("total_ceaps")),
         "maior_cota": {"nome": maior.get("nome"), "valor": r2(maior["custos"]["ceaps"])} if maior else None,
         "por_cadeira": {"ano": ult["ano"], "valor": r2(ult["total"] * (ult.get("fator_ipca") or 1) / CADEIRAS["senadores"])} if ult else None,
-        "dava": {"ano": ult["ano"], "base": r2(base)} if ult else None,
+        "dava": dv,
         "atualizado_em": meta.get("gerado_em"), "url": SITE.format(repo=REPOS["senadores"]),
     }
 
@@ -569,11 +576,13 @@ def montar(local: Path | None = None, hoje: date | None = None, anterior: dict |
             out["divida"] = d
     except Exception as e:  # noqa: BLE001 — a dívida é um extra; nunca derruba o resto
         out["status"]["divida"] = f"indisponível ({e})"
-    bases = [es[k]["dava"] for k in ("deputados", "senadores") if es.get(k, {}).get("dava")]
-    if bases:
-        base = sum(b["base"] for b in bases)
-        out["dava"] = {"ano": min(b["ano"] for b in bases), "base": r2(base), "excesso": r2(base * EXCESSO_PCT),
-                       "percentual": EXCESSO_PCT}
+    # tira de cada esfera e junta: {ano: {"meses", "deputados": {grupo: R$}, "senadores": {grupo: R$}}}
+    dv = {k: (es.get(k) or {}).pop("dava", None) or {} for k in ("deputados", "senadores")}
+    anos = sorted(a for a in set(dv["deputados"]) & set(dv["senadores"]) if a.isdigit())
+    if anos:
+        out["dava"] = {"percentual": EXCESSO_PCT, "anos": {a: {"meses": min(dv[k][a]["meses"] for k in dv), **{k: dv[k][a]["grupos"] for k in dv}} for a in anos}}
+    elif anterior.get("dava", {}).get("anos"):
+        out["dava"] = anterior["dava"]   # uma das esferas não respondeu: mantém o último bom
     return out
 
 

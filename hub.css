@@ -71,7 +71,6 @@ h2.sec { font: 700 22px var(--serif); color: var(--marinho); margin: 0 0 16px; }
 .cartao a.ir:hover span { text-decoration: underline; }
 
 /* o que dava pra fazer */
-#dava { padding-top: 34px; }
 .dava { background: var(--marinho); color: #fff; border-radius: 14px; padding: 22px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px; align-items: center; }
 .dava-selo { margin: 0; font: 700 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: #F2B8B8; }
 .dava-valor { font: 800 clamp(30px, 5vw, 42px) var(--sans); color: #FF7B7B; margin: 4px 0 6px; }
@@ -88,9 +87,8 @@ h2.sec { font: 700 22px var(--serif); color: var(--marinho); margin: 0 0 16px; }
 .mini b { display: block; font-size: 16px; color: var(--marinho); margin-bottom: 4px; }
 .mini span { font-size: 13px; color: var(--suave); }
 .mini:hover { border-color: var(--azul); }
-.metodo { margin-top: 34px; }
-.metodo ul { padding-left: 20px; margin: 0 0 10px; }
-.metodo li { margin-bottom: 6px; }
+.metodo-chamada { margin-top: 34px; text-align: center; }
+.metodo-chamada a { font-weight: 700; }
 .rodape { text-align: center; color: var(--suave); font-size: 12px; padding: 30px 16px; margin-top: 26px; border-top: 1px solid var(--linha); }
 
 /* busca */
@@ -259,14 +257,6 @@ dialog.empresa::backdrop { background: rgba(20,40,63,.55); }
 .pend .p-rod a { font-weight: 700; }
 
 /* "Como calculamos" recolhível */
-.metodo-box > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.metodo-box > summary::-webkit-details-marker { display: none; }
-.metodo-box > summary .sec { margin-bottom: 0; }
-.metodo-box > summary .sec::after { content: " ▾"; color: var(--azul); font-size: .7em; }
-.metodo-box[open] > summary .sec::after { content: " ▴"; }
-.metodo-dica { font-size: 13px; color: var(--suave); }
-.metodo-box[open] > summary { margin-bottom: 12px; }
-.metodo-box > summary:focus-visible { outline: 2px solid var(--azul); outline-offset: 4px; border-radius: 6px; }
 
 /* cartões do rodapé: seta indica que são links */
 .mini b i { font-style: normal; color: var(--azul); transition: transform .15s; display: inline-block; }

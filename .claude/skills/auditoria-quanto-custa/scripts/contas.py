@@ -58,6 +58,24 @@ def portal(raiz, _cfg):
     return r.itens
 
 
+def dava(raiz, _cfg):
+    """"O que dava pra fazer?": refaz a soma a partir de cada político, com lista própria de tipos de gasto."""
+    r = Registro("contas")
+    D = (ler(dados(raiz, HUB) / "totais_hub.json").get("dava") or {}).get("anos") or {}
+    dep = {"Passagens aéreas", "Combustível", "Divulgação do mandato", "Alimentação", "Hospedagem", "Táxi, pedágio e estacionamento", "Aluguel de veículos",
+           "Fretamento de aeronaves", "Fretamento de embarcações", "Passagens terrestres e fluviais"}
+    sen = {"Passagens aéreas, aquáticas e terrestres", "Divulgação da atividade parlamentar", "Locomoção, hospedagem, alimentação e combustíveis"}
+    dif = []
+    for a, x in D.items():
+        for k, tipos in (("deputados", dep), ("senadores", sen)):
+            R = ler(dados(raiz, f"quanto-custa-{k}") / a / "resumo.json")
+            s = sum(v for p in R[k] for c, v in (p.get("categorias") or {}).items() if c in tipos) * (R.get("fator_ipca") or 1)
+            if abs(s - sum(x[k].values())) > max(5, 1e-5 * s):
+                dif.append(f"{k} {a}: página {sum(x[k].values()):,.0f} x soma {s:,.0f}")
+    r.checar("O que dava pra fazer? = soma dos gastos de cada político", dif, 2 * len(D))
+    return r.itens
+
+
 def prefeituras(raiz, _cfg):
     r = Registro("contas")
     H = ler(dados(raiz, HUB) / "totais_hub.json")

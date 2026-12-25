@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metodologia — Quanto Custa</title>
+<meta name="description" content="Como o Quanto Custa calcula cada número: fontes oficiais, contas, correção pela inflação e limites dos dados.">
+<link rel="icon" href="https://quantocustaum.com/marca/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Metodologia — Quanto Custa">
+<meta property="og:description" content="Como o Quanto Custa calcula cada número: fontes oficiais, contas, correção pela inflação e limites dos dados.">
+<meta property="og:image" content="https://quantocustaum.com/og.png">
+<meta property="og:url" content="https://quantocustaum.com/metodologia/">
+<link rel="canonical" href="https://quantocustaum.com/metodologia/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://quantocustaum.com/hub.css?v=24">
+<link rel="stylesheet" href="https://quantocustaum.com/marca/tokens.css?v=1">
+<link rel="stylesheet" href="https://quantocustaum.com/marca/marca.css?v=1">
+<style>.texto { max-width: 760px; margin: 0 auto; padding: 30px 16px 10px; } .texto h1 { text-align: left; font-size: 34px; } .texto h2 { font: 700 21px var(--serif); color: var(--marinho); margin: 26px 0 8px; } .texto p, .texto li { line-height: 1.6; } .boas-vindas { border-left: 4px solid var(--marinho); background: var(--cinza); padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 14px 0 22px; } .boas-vindas p { margin: 0 0 10px; } .bv-fecho { font-weight: 700; } .bv-assina { font-style: italic; margin: 0 !important; } .texto li { margin-bottom: 8px; } .met-ir { font-size: 14px; }</style>
+</head>
+<body>
+<header class="topo"><div class="topo-in"><a class="marca" href="https://quantocustaum.com/"><img class="marca-logo" src="https://quantocustaum.com/marca/logo-horizontal-negativo.svg" alt="Quanto Custa?" width="164" height="30"></a>
+<button class="hamb" id="hamb" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+<nav id="menu" data-auto><a href="https://quantocustaum.com/">← Início</a></nav></div></header>
+<main class="texto">
+<h1>Metodologia</h1>
+<p>Aqui está como cada número do site é feito: de onde vem, o que entra na conta e o que ainda falta.</p>
+<h2 id="quem">O que entra no custo de cada um</h2>
+<ul>
+<li><b>Deputados federais</b>: salário, ajudas de custo, auxílio-moradia, cota parlamentar e verba de gabinete, com dados da Câmara dos Deputados.</li>
+<li><b>Senadores</b>: salário e cota parlamentar, com dados do Senado Federal. Por enquanto é um valor mínimo: a equipe do gabinete ainda não entra.</li>
+<li><b>Câmaras municipais do Ceará</b>: o gasto da câmara inteira — salário dos vereadores, servidores e despesas da casa —, com dados do Tribunal de Contas do Ceará (TCE-CE), conferido um a um contra a prestação de contas. "Por vereador" é o custo da câmara inteira dividido pelo número de vereadores eleitos.</li>
+<li><b>Câmaras municipais dos demais estados</b> (25 estados): a parte da prefeitura gasta com a câmara, no relatório que cada prefeitura entrega ao Tesouro Nacional a cada dois meses. Esse relatório traz só os totais por área: não dá para ver gasto por gasto, nem os fornecedores ou os gabinetes. Cidades que não entregaram o relatório ficam de fora da soma e aparecem na lista "Quem não prestou contas".</li>
+<li><b>Gabinete do prefeito e do vice</b>: no TCE-CE são órgãos inteiros da prefeitura, que costumam incluir comunicação, cerimonial, procuradoria, assessorias e programas. Não são o custo do prefeito; por isso ficam fora do contador e aparecem numa linha própria. O salário individual do prefeito, do vice e dos vereadores não vem nos dados do TCE (a folha chega em lote, sem nomes).</li>
+</ul>
+<p class="met-ir">Detalhes: <a href="https://quantocustaum.com/quanto-custa-deputados/?pag=metodo">deputados</a> · <a href="https://quantocustaum.com/quanto-custa-senadores/#metodo">senadores</a> · <a href="https://quantocustaum.com/quanto-custa-deputados-estaduais/#metodo">deputados estaduais</a> · <a href="https://quantocustaum.com/quanto-custa-municipios/#metodo">prefeituras e câmaras</a></p>
+<h2 id="contador">Contadores e inflação</h2>
+<ul>
+<li><b>Contadores do ano</b>: o principal soma deputados federais e senadores; o das câmaras municipais é separado. Os dois avançam no ritmo de gasto do próprio ano até 31 de dezembro (estimativa). O das câmaras parte, no Ceará, do que <b>já foi pago</b> e, nos outros 25 estados, do serviço <b>já entregue e conferido</b> (o Tesouro não informa o pagamento); por isso pode ficar um pouco abaixo do valor que foi <b>só reservado no orçamento</b>, que aparece nos cartões e no mapa.</li>
+<li><b>Valores de hoje</b>: para comparar anos diferentes, corrigimos os valores pela inflação oficial (IPCA, do IBGE).</li>
+<li><b>Barrinhas dos cartões</b>: o custo de cada ano, corrigido pela inflação. A última barra, mais clara, é o ano em andamento.</li>
+</ul>
+<h2 id="pagina-inicial">Mapa, notas e fornecedores da página inicial</h2>
+<ul>
+<li><b>Mapa</b>: custo médio de um deputado federal ou senador do estado por mês, no ano em andamento (soma dos custos dividida pelos meses em exercício). As câmaras municipais entram em todos os 26 estados (o Distrito Federal não tem câmara municipal); gabinetes e emendas, só no Ceará.</li>
+<li><b>Notas da semana</b>: em cada esfera, as notas emitidas nos 7 dias que terminam na nota mais recente já publicada (Câmara, Senado e TCE-CE publicam com atrasos diferentes). Folha de pessoal das prefeituras não entra. Valor de cada nota como publicado (sem correção).</li>
+<li><b>Fornecedores em mais de uma esfera</b>: empresas agrupadas pela raiz do CNPJ (8 primeiros dígitos, que junta matriz e filiais), com o que cada esfera pagou no ano.</li>
+</ul>
+<h2 id="dava">O que dava pra fazer?</h2>
+<p>Soma o que a cota de deputados federais e senadores gastou com passagens aéreas, combustível, divulgação do mandato, alimentação, hospedagem, táxi e aplicativos (como Uber) e locomoção, e compara com o custo de escolas, postos de saúde, hospitais e Bolsa Família. São despesas permitidas por lei: é uma comparação ilustrativa, não um cálculo oficial de desperdício. <a href="https://quantocustaum.com/o-que-dava-pra-fazer/">Ver a página, com a conta e as fontes</a>.</p>
+<h2 id="conferencias">Como conferimos</h2>
+<ul>
+<li><b>Conferências antes de publicar</b>: o robô do hub não publica uma esfera enquanto o robô dela estiver rodando, se o número de vereadores não bater com a fonte ou se algum ano cair pela metade (sinal de coleta incompleta); nesses casos, mantém o último número bom.</li>
+<li><b>Quando a fonte está errada</b>: mostramos o valor como o órgão publicou e avisamos na página de quem é a responsabilidade.</li>
+<li><b>Achou um erro?</b> <a href="https://github.com/projetoquantocusta1-alt/projetoquantocusta1-alt.github.io/issues">Peça uma correção</a>.</li>
+</ul>
+<h2 id="outras">Método das outras páginas</h2>
+<ul>
+<li><a href="https://quantocustaum.com/indice/">Índice de Transparência e Governança Pública</a></li>
+<li><a href="https://quantocustaum.com/quanto-custa-divida/">Dívida pública</a></li>
+<li><a href="https://quantocustaum.com/quanto-custa-devedores/">Devedores da União</a></li>
+<li><a href="https://quantocustaum.com/isencao-fiscal/">Incentivos fiscais</a></li>
+</ul>
+</main>
+<footer class="rodape">Quanto Custa · projeto independente, sem vínculo com nenhum órgão público · <a href="https://quantocustaum.com/sobre/">Sobre</a> · <a href="https://quantocustaum.com/privacidade/">Privacidade</a> · <a href="https://github.com/projetoquantocusta1-alt/projetoquantocusta1-alt.github.io/issues">Pedir correção</a> · <a href="https://github.com/projetoquantocusta1-alt">Código aberto</a></footer>
+<script src="../menu.js?v=4"></script>
+<script src="../doacao.js?v=2" defer></script>
+</body>
+</html>

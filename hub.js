@@ -224,28 +224,6 @@ function cartao(id, x, T) {
   </article>`;
 }
 
-let DAVA_PCT = null;
-function dava(T) {
-  const D = T.dava, R = window.REFERENCIAS;
-  const rcV = $("#dava").closest("details.recolhe");
-  if (!D || !R) { $("#dava").hidden = true; if (rcV) rcV.hidden = true; return; }
-  if (rcV) rcV.hidden = false;
-  const p = DAVA_PCT ?? D.percentual, exc = D.base * p;
-  const n = (x) => (x >= 10 ? nf(Math.floor(x)) : x >= 1 ? nf(x, 1) : x >= 0.75 ? "quase 1" : nf(x, 1));
-  $("#dava-valor").textContent = curto(exc);
-  $("#dava-pct-rot").textContent = nf(p * 100) + "%";
-  $("#dava-txt").textContent = `${nf(p * 100)}% do que deputados e senadores gastaram em ${D.ano} com transporte, alimentação, hospedagem e divulgação do mandato (${curto(D.base)}) daria para:`;
-  const it = Object.fromEntries(R.itens.map((x) => [x.id, x]));
-  // singular até "1,9" ("quase 1 hospital", "1,4 hospital"); plural a partir de 2
-  const cards = [
-    ["escola", "escola de tempo integral funcionando 1 ano", "escolas de tempo integral funcionando 1 ano"],
-    ["ubs", "UBS construída e funcionando 1 ano", "UBS construídas e funcionando 1 ano"],
-    ["hospital", "hospital de 100 leitos, construído e funcionando 1 ano", "hospitais de 100 leitos, construídos e funcionando 1 ano"],
-  ].filter(([id]) => it[id]).map(([id, um, varios]) => { const q = exc / (it[id].construcao + it[id].ano_funcionando); return [n(q), q >= 2 ? varios : um]; });
-  cards.push([nf(exc / R.bolsa_familia.por_familia_ano / 1000, 1) + " mil", "famílias a mais no Bolsa Família"]);
-  $("#dava-itens").innerHTML = cards.map(([v, r]) => `<div class="dava-item"><b class="num">${v}</b><span>${r}</span></div>`).join("");
-}
-
 // ---------------------------------------------------------------- mapa por estado
 const SITES = {
   dep: "https://quantocustaum.com/quanto-custa-deputados/",
@@ -429,11 +407,9 @@ async function iniciar() {
   FA = fatorAno(T);
   contador(T);
   comparar(T);
-  const sl = $("#dava-pct"); if (sl) { if (T.dava) sl.value = Math.round(T.dava.percentual * 100); sl.oninput = () => { DAVA_PCT = sl.value / 100; dava(T); }; }
   $("#cartoes").innerHTML = ["deputados", "senadores", "municipios"].map((k) => cartao(k, T.esferas[k], T)).join("");
   pendencias(T);
   divida(T);
-  dava(T);
   const at = Object.entries(T.esferas).map(([k, v]) => v.atualizado_em ? `${ESF[k]?.nome || (k.startsWith("municipios_") ? `Prefeituras ${UF_DO[v.uf] || v.uf}` : k)}: ${new Date(v.atualizado_em).toLocaleString("pt-BR")}` : "").filter(Boolean);
   $("#atualizacao").textContent = `Totais reunidos em ${new Date(T.gerado_em).toLocaleString("pt-BR")}. Última atualização de cada site — ${at.join(" · ")}.`;
 }
@@ -461,11 +437,9 @@ iniciarDestaques();
 })();
 
 
-// "Como calculamos" fica recolhido; abre sozinho quando se chega por #metodo (menu "Metodologia" ou link)
+// links antigos para blocos que viraram páginas próprias
 (function () {
-  const box = document.getElementById("metodo-box"); if (!box) return;
-  const abrir = () => { if (location.hash === "#metodo") box.open = true; };
-  abrir(); window.addEventListener("hashchange", abrir);
-  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest('a[href$="#metodo"]');
-    if (a && a.getAttribute("href").replace(/^.*#/, "#") === "#metodo" && a.pathname === location.pathname) box.open = true; });
+  const PAG = { "#metodo": "metodologia/", "#dava": "o-que-dava-pra-fazer/" };
+  const ir = () => { if (PAG[location.hash]) location.replace(PAG[location.hash]); };
+  ir(); window.addEventListener("hashchange", ir);
 })();

@@ -16,7 +16,7 @@ def test_montar(tmp_path):
     d = tmp_path / "quanto-custa-deputados" / "docs" / "dados"
     _g(d / "meta.json", {"atualizado_em": "x"})
     _g(d / "historico.json", {"anos": [{"ano": 2025, "meses_decorridos": 12, "total": 100, "total_corrigido": 1026, "fator_ipca": 1.0,
-                                        "categorias": {"Passagens aéreas": 50, "Telefonia": 10, "Divulgação do mandato": 30}},
+                                        "categorias": {"Passagens aéreas": 50, "Telefonia": 10, "Sem nota no arquivo aberto": 7, "Aluguel de veículos": 4, "Passagens terrestres e fluviais": 1, "Divulgação do mandato": 30}},
                                        {"ano": 2026, "meses_decorridos": 10, "total": 90, "total_corrigido": 91}]})
     _g(d / "2026" / "resumo.json", {"meses_decorridos": 10, "total_camara": 90, "previsao_camara": {"ja_gasto": 90, "restante": 18, "total_ano": 108}})
     s = tmp_path / "quanto-custa-senadores" / "docs" / "dados"
@@ -32,10 +32,12 @@ def test_montar(tmp_path):
     out = M.montar(tmp_path, hoje=date(2026, 11, 13))
     es = out["esferas"]
     assert es["deputados"]["contador"]["teto"] == 108 and es["deputados"]["faltas_plenario"] is None
-    assert es["senadores"]["maior_cota"] == {"nome": "B", "valor": 6} and es["senadores"]["dava"]["base"] == 10
+    assert es["senadores"]["maior_cota"] == {"nome": "B", "valor": 6}
     mun = es["municipios"]
     assert mun["em_coleta"] and mun["cobertura"] == 1 and mun["total_ano"] == 100 and mun["previsto_ano"] == 120
-    assert out["dava"]["base"] == 90 and out["dava"]["excesso"] == 72
+    dv = out["dava"]["anos"]["2025"]   # "sem nota" fica de fora; passagem de ônibus é locomoção, não passagem aérea
+    assert dv["deputados"] == {"passagens": 50, "combustivel": 0, "divulgacao": 30, "alimentacao": 0, "hospedagem": 0, "taxi": 0, "locomocao": 5}
+    assert dv["senadores"] == {"passagens": 10, "divulgacao": 0, "senado_junto": 0} and "dava" not in es["senadores"]
     assert out["total_ano"] == 90 + 20 and out["total_ano_municipios"] == 100   # Congresso à parte do Ceará
 
 

@@ -3,19 +3,7 @@
    Edite à vontade. Valores em reais de hoje (nov/2026). Fontes ao lado.
    ===================================================================== */
 window.REFERENCIAS = {
-  // No hub, o valor do excesso vem pronto do Mensageiro (deputados + senadores, regra de 80%).
-  // Aqui ficam só os custos de referência.
-  excesso: {
-    percentual: 0.80,
-    grupos: [
-      // [nome, expressão que reconhece o tipo de gasto da cota]
-      ["Transporte (passagens, carros, combustível, fretamentos, táxi)", "passage|ve[ií]cul|combust|fretamento|t[aá]xi|ped[aá]gio|sem nota"],
-      ["Alimentação", "aliment"],
-      ["Viagens (hospedagem)", "hosped"],
-      ["Divulgação do mandato", "divulga"],
-    ],
-    nota: "Desde agosto de 2025, as passagens aéreas compradas pelo sistema da Câmara não têm nota no arquivo aberto e aparecem como \"Sem nota no arquivo aberto\": contam como transporte.",
-  },
+  // Os gastos vêm prontos do Mensageiro (dados/totais_hub.json, campo "dava"). Aqui ficam só os custos de referência.
   itens: [
     { id: "escola", nome: "escolas de tempo integral", unidade: "escola", plural: "escolas", feminino: true, construcao: 10_100_000, ano_funcionando: 4_070_000,
       detalhe: "13 salas, 455 alunos em tempo integral",

@@ -18,6 +18,7 @@
 | R$ 40 mi de passagens dos deputados como "sem nota": a Câmara publica o arquivo de 2026 ora com, ora sem as passagens SIGEPA | Era só AVISO e o total batia (vem da página oficial) | plausibilidade: notas explicam 95% da cota; o robô guarda as passagens e completa |
 | Cidade que já entregou continuava em "Quem não prestou contas" no painel | O estado corrige a cada 2 h; o painel rodava 3 vezes por dia | acusações: lista só com falta confirmada; painel roda também de madrugada |
 | Senado 2025 R$ 84 mil acima do arquivo oficial (5 senadores) | O Senado corrige o ano passado o ano todo; o robô só o relia até março. 2023 e 2024 também tinham mudado | fonte: cada senador contra o arquivo oficial, sempre os 3 últimos anos; o robô os relê aos domingos |
+| Deputados de 2009 a 2024 corrigidos só até a inflação do mês anterior (0,36% a menos) | O histórico era atualizado todo mês, a página de cada ano não; ninguém comparava os dois | contas: O que dava pra fazer? = soma de cada político |
 
 **Padrões por trás deles**
 - Ausência de dado tratada como fato. Pergunte sempre: o robô não achou ou não existe?

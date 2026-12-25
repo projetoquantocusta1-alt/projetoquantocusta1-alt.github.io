@@ -12,7 +12,7 @@ const srv = http.createServer((q, r) => {
   if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
   r.writeHead(200, { "content-type": TIPO[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r);
 });
-const PAGS = ["", "esferas/", "cidades/", "cidades/ce/", "cidades/ce/fortaleza/", "deputados-federais/", "senadores/", "indice/", "indice/?aba=cidades", "sobre/", "privacidade/", "quanto-custa-deputados/", "quanto-custa-senadores/", "quanto-custa-deputados-estaduais/",
+const PAGS = ["", "esferas/", "cidades/", "cidades/ce/", "cidades/ce/fortaleza/", "deputados-federais/", "senadores/", "indice/", "indice/?aba=cidades", "sobre/", "metodologia/", "o-que-dava-pra-fazer/", "privacidade/", "quanto-custa-deputados/", "quanto-custa-senadores/", "quanto-custa-deputados-estaduais/",
   "quanto-custa-municipios/", "quanto-custa-municipios/?uf=todos", "quanto-custa-municipios/fornecedores.html", "quanto-custa-devedores/", "quanto-custa-divida/", "isencao-fiscal/",
   ...UFS.split(",").filter(Boolean).map((u) => `quanto-custa-municipios/?uf=${u}`)];
 const J = (...p) => JSON.parse(fs.readFileSync(path.join(...p), "utf8"));

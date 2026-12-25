@@ -26,6 +26,14 @@
         </div>
       </div>` +
       link(`${R}indice/`, "Índice de Governança", ' title="Índice de Transparência e Governança Pública"') +
+      `<div class="sub-menu" id="sub-forn">
+        <button class="sub-bot" type="button" aria-haspopup="true" aria-expanded="false">Fornecedores <span aria-hidden="true">▾</span></button>
+        <div class="sub-lista">
+          <a href="${R}quanto-custa-municipios/fornecedores.html">Quem recebe<small>fornecedores das prefeituras · Ceará e São Paulo</small></a>
+          <a href="${R}isencao-fiscal/">Incentivos fiscais<small>quem deixa de pagar · renúncias da Receita</small></a>
+        </div>
+      </div>` +
+      link(`${R}o-que-dava-pra-fazer/`, "O que dava pra fazer?") + link(`${R}metodologia/`, "Metodologia") +
       link(`${R}sobre/`, "Sobre") + link(`${R}privacidade/`, "Privacidade");
   }
 
