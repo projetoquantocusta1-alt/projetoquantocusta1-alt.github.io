@@ -107,6 +107,16 @@ def emendas(raiz, _cfg):
                 if abs(v[k][i] - e) > max(5, e * .02) and not (v[k][i] == 0 and a == 2019):   # 2019: emenda ainda do mandato de senador
                     mudou.append(f"{d['nome']} {a}: {v[k][i]:,.0f} x {e:,.0f}")
     r.checar("Emendas: mesmo valor do site dos deputados", mudou, n, "AVISO")
+    s = b.parent / "socios"
+    if (s / "meta.json").exists():
+        P, vin, so, cp = ler(s / "politicos.json"), {}, {}, 0
+        for f in s.glob("[0-9]*.json"):
+            for rz, o in ler(f).items():
+                so[rz], vin[rz] = o["s"], ({x[0] for x in o.get("v", [])}, o.get("nv", 0))
+                cp += sum(1 for x in o["s"] if re.search(r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}|\*\*\*", x[1] + x[6]))
+        r.checar("Emendas: vínculo por sócio aparece nos dois CNPJs", [f"{a}-{c}" for a, (v, _) in vin.items() for c in v if c not in vin or (a not in vin[c][0] and vin[c][1] <= 40)], sum(len(v[0]) for v in vin.values()))
+        r.checar("Emendas: político sócio aparece no quadro do CNPJ", [f"{i} {x[0]}" for i, L in P.items() for x in L if not any(z[5] == i for z in so.get(x[0], []))], sum(map(len, P.values())))
+        r.checar("Emendas: nenhum CPF no quadro de sócios", [f"{cp} nomes"] if cp else [], sum(map(len, so.values())))
     return r.itens
 
 
