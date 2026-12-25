@@ -120,6 +120,31 @@ def emendas(raiz, _cfg):
     return r.itens
 
 
+def divida_lida(raiz, cfg):
+    """Dívida das prefeituras: relatório lido na coluna errada vira "dívida zero" (Cordeiro-RJ, 25/12/2026)."""
+    r = Registro("contas")
+    hoje, cedo, vazio, n = date.today().year, [], [], 0
+    for uf in cfg.get("ufs", UFS):
+        d = dados(raiz, f"quanto-custa-municipios-{uf.lower()}")
+        for m in ler(d / "divida.json")["municipios"]:
+            for a, v in m["por_ano"].items():
+                n += 1
+                if int(a) >= hoje and v[3]:
+                    cedo.append(f"{uf} {m['nome']} {a}")
+                if not v[0]:
+                    x = ler(d / "m" / f"{m['ibge']}.json")["divida"]["anos"][a]
+                    if not x["rcl"] and not x["dc"] and not x["deducoes"]:
+                        vazio.append(f"{uf} {m['nome']} {a}")
+    ce = ler(dados(raiz, "quanto-custa-municipios") / "divida.json")["municipios"]
+    sem = [m["nome"] for m in ce if str(hoje - 1) not in m["por_ano"]]
+    faltam = 184 - len(ce) + len(sem)
+    if hoje and date.today().month >= 4:      # o 2º semestre fecha no fim de janeiro
+        r.checar("Dívida no Ceará: quase todas as cidades têm o último ano encerrado", [f"{faltam} sem dívida em {hoje - 1}"] if faltam > 9 else [], 184)
+    r.checar("Dívida: ano em andamento não aparece como encerrado", cedo, n)
+    r.checar("Dívida zero só quando o relatório tem valores (receita, dívida ou caixa)", vazio, n)
+    return r.itens
+
+
 def prefeituras(raiz, _cfg):
     r = Registro("contas")
     H = ler(dados(raiz, HUB) / "totais_hub.json")

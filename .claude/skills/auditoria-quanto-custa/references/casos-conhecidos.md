@@ -19,6 +19,8 @@
 | Cidade que já entregou continuava em "Quem não prestou contas" no painel | O estado corrige a cada 2 h; o painel rodava 3 vezes por dia | acusações: lista só com falta confirmada; painel roda também de madrugada |
 | Senado 2025 R$ 84 mil acima do arquivo oficial (5 senadores) | O Senado corrige o ano passado o ano todo; o robô só o relia até março. 2023 e 2024 também tinham mudado | fonte: cada senador contra o arquivo oficial, sempre os 3 últimos anos; o robô os relê aos domingos |
 | Deputados de 2009 a 2024 corrigidos só até a inflação do mês anterior (0,36% a menos) | O histórico era atualizado todo mês, a página de cada ano não; ninguém comparava os dois | contas: O que dava pra fazer? = soma de cada político |
+| Dívida "zero" em 101 cidades em 2026 (e 24 em anos antigos), como Cordeiro-RJ, que deve R$ 62 mi | O relatório já traz a coluna do próximo quadrimestre só com os limites da lei; o robô lia essa coluna vazia, dava o ano como encerrado e não voltava. As contas internas fechavam | contas: ano em andamento encerrado e dívida zero sem valores; fonte: dívida de cidades sorteadas |
+| Ceará: 20 cidades sem a dívida de 2025 (e mais em outros anos), com o relatório entregue | O robô do Ceará tem código próprio e não tinha recebido a correção dos outros estados: só procurava o relatório completo, e as menores entregam o simplificado | contas: cidades do Ceará sem dívida em ano encerrado |
 
 **Padrões por trás deles**
 - Ausência de dado tratada como fato. Pergunte sempre: o robô não achou ou não existe?
@@ -41,3 +43,7 @@
 - Diferença entre painel e estados logo após os robôs rodarem: o painel é refeito 3 vezes por dia. Rode `robo/mensageiro.py` e compare de novo.
 - Senado 2015, Eduardo Amorim: o arquivo oficial tem duas linhas com uma coluna a menos; lida sem cuidado, a cota vira R$ 4 milhões. O site está certo.
 - "Lista das 25 maiores" que não soma o total: é uma lista cortada.
+- Chico das Verduras (RR), 2011 a 2015, com cota de quase o dobro do limite: o arquivo da Câmara traz cada nota dele duas vezes (mesmo
+  número de documento) e a página oficial da Câmara mostra o mesmo total dobrado (R$ 923.619,66 em 2013). Erro da fonte, não nosso.
+- Emendas: diferença entre o arquivo da CGU e a cidade ou o CNPJ costuma ser pagamento "Sem informação" no código da emenda, que não dá
+  para ligar a ano nem a autor. O site deixa de fora e avisa.

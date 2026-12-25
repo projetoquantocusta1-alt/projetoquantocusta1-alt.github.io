@@ -20,7 +20,7 @@ PASSOS = [("fonte", fonte.prefeituras), ("privacidade", privacidade.rodar), ("te
           ("fonte", fonte.camara), ("fonte", fonte.senado), ("fonte", fonte.banco_central), ("fonte", fonte.ranking_siconfi), ("fonte", fonte.nao_cobertas),
           ("contas", contas.do_site("quanto-custa-deputados")), ("contas", contas.do_site("quanto-custa-senadores")),
           ("contas", contas.do_site("quanto-custa-deputados-estaduais")), ("contas", contas.do_site("quanto-custa-municipios")),
-          ("contas", contas.portal), ("contas", contas.dava), ("contas", contas.emendas), ("contas", contas.prefeituras), ("contas", contas.ceara), ("contas", contas.ceara_notas), ("contas", contas.demais), ("contas", contas.paginas),
+          ("contas", contas.portal), ("contas", contas.dava), ("contas", contas.emendas), ("contas", contas.prefeituras), ("contas", contas.divida_lida), ("contas", contas.ceara), ("contas", contas.ceara_notas), ("contas", contas.demais), ("contas", contas.paginas),
           ("acusacoes", acusacoes.prefeituras), ("acusacoes", acusacoes.politicos), ("acusacoes", acusacoes.mudou_sozinho),
           ("robos", robos.rodar), ("codigo", codigo.rodar), ("site", noar.publicado)]
 
