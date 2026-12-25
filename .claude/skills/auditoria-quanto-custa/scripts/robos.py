@@ -9,7 +9,7 @@ from base import HUB, REPOS, Registro, dados, ler, pasta
 
 ORG = "projetoquantocusta1-alt"
 SEM_ROBO = {"isencao-fiscal"}                       # atualização manual
-LIMITE = {"quanto-custa-devedores": 100}            # dias; trimestral. Os outros: 4 dias
+LIMITE = {"quanto-custa-devedores": 100, "quanto-custa-emendas": 9}            # dias; trimestral e semanal. Os outros: 4 dias
 
 
 def _gh(caminho):

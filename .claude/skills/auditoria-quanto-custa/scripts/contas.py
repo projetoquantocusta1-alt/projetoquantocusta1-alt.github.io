@@ -76,6 +76,40 @@ def dava(raiz, _cfg):
     return r.itens
 
 
+def emendas(raiz, _cfg):
+    """Emendas: totais por ano, ligações político <-> cidade <-> CNPJ nos dois sentidos, e o mesmo valor do site dos deputados."""
+    r = Registro("contas")
+    b = dados(raiz, "quanto-custa-emendas")
+    R, A, N = ler(b / "resumo.json"), ler(b / "autores.json")["linhas"], ler(b / "nomes.json")
+    anos = R["anos"]
+    dif = [a for i, a in enumerate(anos) if abs(sum(x[6][i] for x in A) + R["por_ano"][str(a)]["sem_autor"] - R["por_ano"][str(a)]["emp"]) > 2000]
+    dif += [f"tipos {a}" for a in anos if abs(sum(v[0] for v in R["por_ano"][str(a)]["tipo"].values()) - R["por_ano"][str(a)]["emp"]) > 10]
+    r.checar("Emendas: autores e tipos somam o total de cada ano", dif, 2 * len(anos))
+    de_a, ruim = Counter(), []
+    for x in A:
+        f = ler(b / "a" / f"{x[0]}.json")
+        if abs(sum(e[5] for e in f["em"]) - sum(x[6])) > len(f["em"]) + 10:
+            ruim.append(x[1])
+        for c in f["cid"]:
+            de_a[(x[0], c[0])] = sum(c[3])
+    r.checar("Emendas: ficha do político = soma das emendas dele", ruim, len(A))
+    de_c = {(x[0], f.stem): sum(x[5]) for f in (b / "c").glob("*.json") for x in ler(f)["aut"]}
+    r.checar("Emendas: político -> cidade = cidade -> político", [k for k in set(de_a) | set(de_c) if abs(de_a.get(k, 0) - de_c.get(k, 0)) > 20], len(de_c))
+    fic = {rz: d for f in (b / "r").glob("*.json") for rz, d in ler(f).items()}
+    r.checar("Emendas: ficha do CNPJ = lista", [x[1] for x in N if x[0] not in fic or abs(sum(fic[x[0]]["anos"]) - x[4]) > 20] + [k for k in fic if k in ("00000000", "00360305")], len(N))
+    v = {x[0]: x[6] for x in A}
+    mudou, n = [], 0
+    for i, a in enumerate(anos):
+        for d in ler(dados(raiz, "quanto-custa-deputados") / str(a) / "resumo.json")["deputados"]:
+            e, k = d.get("emendas_empenhado") or 0, f"d{d['id']}"
+            if e and k in v:
+                n += 1
+                if abs(v[k][i] - e) > max(5, e * .02) and not (v[k][i] == 0 and a == 2019):   # 2019: emenda ainda do mandato de senador
+                    mudou.append(f"{d['nome']} {a}: {v[k][i]:,.0f} x {e:,.0f}")
+    r.checar("Emendas: mesmo valor do site dos deputados", mudou, n, "AVISO")
+    return r.itens
+
+
 def prefeituras(raiz, _cfg):
     r = Registro("contas")
     H = ler(dados(raiz, HUB) / "totais_hub.json")

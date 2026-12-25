@@ -10,7 +10,7 @@ UFS = {"AC": 22, "AL": 102, "AM": 62, "AP": 16, "BA": 417, "ES": 78, "GO": 246, 
        "SE": 75, "SP": 645, "TO": 139}          # sem CE (outra fonte) e DF; PE sem Fernando de Noronha
 # TODO repositório de dados do projeto tem de estar aqui. O inventário acusa os que existem na pasta e não estão.
 REPOS = [HUB, "quanto-custa-deputados", "quanto-custa-senadores", "quanto-custa-deputados-estaduais",
-         "quanto-custa-municipios", "quanto-custa-devedores", "quanto-custa-divida", "isencao-fiscal",
+         "quanto-custa-municipios", "quanto-custa-devedores", "quanto-custa-divida", "isencao-fiscal", "quanto-custa-emendas",
          *[f"quanto-custa-municipios-{u.lower()}" for u in UFS]]
 AUXILIARES = {"quanto-custa-nucleo", "quanto-custa-sp", "quanto-custa-investigativo"}     # sem site próprio (núcleo comum; repositório vazio; privado)
 # sem robô próprio, mas públicos: o detalhe nota a nota do Ceará (no ar) e o projeto de obras
