@@ -69,7 +69,7 @@ def rodar(raiz, _cfg):
     some = []
     for p in ps.values():
         w = p / "docs" if (p / "docs").is_dir() else p
-        if not (w / ".nojekyll").exists():
+        if (w / "index.html").exists() and not (w / ".nojekyll").exists():
             some += [f"{p.name}/{f.relative_to(w)}" for f in w.rglob("_*") if ".git" not in f.parts and "__pycache__" not in f.parts]
     r.checar("Nenhum arquivo do site é ignorado pelo GitHub Pages (nome com _ sem .nojekyll)", some, len(ps))
     r.checar("Nenhuma página com a assinatura antiga do projeto", velho, len(ps))
