@@ -17,6 +17,7 @@
 | Aba Fornecedores de São Paulo nunca apareceu no ar (até 25/12/2026) | O arquivo existe, mas o GitHub Pages ignora nome com `_` sem `.nojekyll`; na cópia local funcionava | código: arquivo com `_` sem `.nojekyll` |
 | R$ 40 mi de passagens dos deputados como "sem nota": a Câmara publica o arquivo de 2026 ora com, ora sem as passagens SIGEPA | Era só AVISO e o total batia (vem da página oficial) | plausibilidade: notas explicam 95% da cota; o robô guarda as passagens e completa |
 | Cidade que já entregou continuava em "Quem não prestou contas" no painel | O estado corrige a cada 2 h; o painel rodava 3 vezes por dia | acusações: lista só com falta confirmada; painel roda também de madrugada |
+| Senado 2025 R$ 84 mil acima do arquivo oficial (5 senadores) | O Senado corrige o ano passado o ano todo; o robô só o relia até março | fonte: cada senador contra o arquivo oficial; o robô relê aos domingos |
 
 **Padrões por trás deles**
 - Ausência de dado tratada como fato. Pergunte sempre: o robô não achou ou não existe?

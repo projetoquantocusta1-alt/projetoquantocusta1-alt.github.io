@@ -59,7 +59,7 @@ São os 25 estados do Tesouro (SICONFI); com o Ceará (TCE-CE), o site cobre os 
   ou `--local /home/user` em teste) e gera `dados/totais_hub.json` (esferas, contador, dívida nacional),
   `dados/estados.json` (mapa), `dados/busca.json`, `dados/indice.json`. Página: `index.html`, `hub.js`, `hub.css`.
 - **Prefeituras — Ceará:** TCE-CE, **nota a nota** (empenhos, fornecedores, pago). App: `quanto-custa-municipios/docs/app.js` (usa `E.sim`).
-- **Prefeituras — 18 estados (SICONFI):** **código genérico** idêntico; só muda o bloco "ESTADO" do `config.py` e o
+- **Prefeituras — 25 estados (SICONFI):** **código genérico** idêntico; só muda o bloco "ESTADO" do `config.py` e o
   bloco `CFG` no topo de `docs/uf.js`. A página única carrega `app.js` (CE) ou `../quanto-custa-municipios-<uf>/uf.js`.
   SICONFI dá só **totais por área** (sem fornecedor/gabinetes): função "Legislativa" = câmara; **liquidado**, não pago; bimestral.
 - **Dívida das prefeituras (RGF/SICONFI):** a **dívida consolidada líquida (DCL)** vem do **RGF, Anexo 2** do SICONFI
