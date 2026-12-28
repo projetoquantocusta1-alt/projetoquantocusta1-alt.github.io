@@ -536,8 +536,26 @@ def divida_nacional(local: Path | None = None) -> dict | None:
             "fonte": "SICONFI (Tesouro Nacional), RGF Anexo 02"}
 
 
+def pronto_para_virar(out: dict) -> bool:
+    """O ano novo só entra no painel quando já tem o que mostrar: Congresso com gasto e metade das cidades com dados."""
+    es = out["esferas"]
+    mun = [es[k] for k in CHAVES_MUN if k in es]
+    return all((es.get(k) or {}).get("total_ano") for k in ("deputados", "senadores")) and \
+        2 * sum(x.get("cobertura") or 0 for x in mun) >= sum(x.get("total_municipios") or 0 for x in mun) > 0
+
+
 def montar(local: Path | None = None, hoje: date | None = None, anterior: dict | None = None) -> dict:
+    """Totais do painel. De janeiro a junho, continua no ano que acabou até o ano novo ter dados (senão, em 1º de janeiro
+    o contador iria a zero e deputados e senadores sumiriam)."""
     hoje = hoje or date.today()
+    out = montar_ano(local, hoje, anterior)
+    if hoje.month <= 6 and not pronto_para_virar(out):
+        out = montar_ano(local, date(hoje.year - 1, 12, 31), anterior)
+        out["status"]["ano"] = f"ainda em {hoje.year - 1}: {hoje.year} não tem dados suficientes"
+    return out
+
+
+def montar_ano(local: Path | None, hoje: date, anterior: dict | None = None) -> dict:
     ano = hoje.year
     anterior = anterior or {}
     out = {"gerado_em": datetime.now(timezone.utc).isoformat(timespec="minutes"), "ano": ano, "esferas": {}, "status": {}}
@@ -598,7 +616,7 @@ def main(argv=None):
         except json.JSONDecodeError:
             pass
     out = montar(args.local, anterior=anterior)
-    ano = date.today().year
+    ano = out["ano"]
     fontes = [Fonte(REPOS[k], args.local) for k in ("deputados", "senadores", "municipios")]
     # no mapa, só os estados que já passaram pela primeira coleta (os que estão em totais_hub.json)
     fontes_sic = {u: Fonte(REPOS[f"municipios_{u.lower()}"], args.local) for u in SICONFI if f"municipios_{u.lower()}" in out["esferas"]}

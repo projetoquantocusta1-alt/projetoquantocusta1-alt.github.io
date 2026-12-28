@@ -113,6 +113,9 @@ sites do governo continuam bloqueados; para eles vale o que está abaixo.
 - **Hub** `mensageiro.yml`: 11:47, 15:07 (`--completo`), 21:37 (também roda `robo/indice.py`).
 - **Deputados estaduais** `atualizar.yml`: 10:41. Inputs `forcar`, `uf` (ce/ba/rn/mg/vazio).
 - **Prefeituras** (cada `-<uf>`) `atualizar.yml`: de madrugada + semanal domingo (TSE/IBGE/IPCA). CE (`quanto-custa-municipios`): idem.
+- **Virada do ano:** o painel continua no ano que acabou até Congresso e metade das cidades terem dados do novo (`pronto_para_virar`,
+  até junho); o site dos deputados só publica o ano novo com 250 deputados com gasto (`ano_novo_vazio`).
+- **Anos anteriores mudam:** a Câmara e o Senado corrigem o ano passado o ano todo; os robôs releem os últimos anos aos domingos.
 - **Senadores** `sondagem.yml`: só manual. **Devedores**: segunda 14:41. **Dívida pública**: 13:17.
 
 ## 8. Convenções de trabalho (como o Claude deve agir)

@@ -67,3 +67,20 @@ def test_municipios_previsao_pelo_ritmo_do_pago(tmp_path):
     ]})
     mun = M.montar(tmp_path, hoje=date(2026, 7, 10))["esferas"]["municipios"]
     assert mun["previsto_ano"] == 180 and mun["registrado_ano"] == 130 and mun["pago_ano"] == 90
+
+
+def test_virada_do_ano_segue_no_ano_que_acabou_ate_ter_dados():
+    cheio = {"esferas": {"deputados": {"total_ano": 9}, "senadores": {"total_ano": 1}, "municipios": {"cobertura": 1, "total_municipios": 2}}}
+    assert M.pronto_para_virar(cheio)
+    assert not M.pronto_para_virar({"esferas": {**cheio["esferas"], "deputados": {"total_ano": 0}}})
+    assert not M.pronto_para_virar({"esferas": {k: v for k, v in cheio["esferas"].items() if k != "senadores"}})
+    assert not M.pronto_para_virar({"esferas": {**cheio["esferas"], "municipios": {"cobertura": 0, "total_municipios": 2}}})
+
+
+def test_primeiro_de_janeiro_mostra_o_ano_fechado(monkeypatch):
+    def falso(local, hoje, anterior=None):
+        return {"ano": hoje.year, "status": {}, "esferas": {k: {"total_ano": 5 * (hoje.year == 2026), "cobertura": 2, "total_municipios": 2}
+                                                            for k in ("deputados", "senadores", "municipios")}}
+    monkeypatch.setattr(M, "montar_ano", falso)
+    assert M.montar(hoje=date(2027, 1, 1))["ano"] == 2026
+    assert M.montar(hoje=date(2026, 12, 31))["ano"] == 2026

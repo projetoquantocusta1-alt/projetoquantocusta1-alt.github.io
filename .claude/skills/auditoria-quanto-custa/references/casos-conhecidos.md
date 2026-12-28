@@ -22,6 +22,7 @@
 | Dívida "zero" em 101 cidades em 2026 (e 24 em anos antigos), como Cordeiro-RJ, que deve R$ 62 mi | O relatório já traz a coluna do próximo quadrimestre só com os limites da lei; o robô lia essa coluna vazia, dava o ano como encerrado e não voltava. As contas internas fechavam | contas: ano em andamento encerrado e dívida zero sem valores; fonte: dívida de cidades sorteadas |
 | Ceará: 20 cidades sem a dívida de 2025 (e mais em outros anos), com o relatório entregue | O robô do Ceará tem código próprio e não tinha recebido a correção dos outros estados: só procurava o relatório completo, e as menores entregam o simplificado | contas: cidades do Ceará sem dívida em ano encerrado |
 | 169 dos 562 deputados de 2025 com cota desatualizada (até R$ 16,8 mil; 28/12/2026), e a diferença aparecia como "sem nota" | A Câmara corrige o ano passado o ano todo e o robô só o relia até março. A checagem contra o arquivo descontava o "sem nota", que escondia a diferença | fonte: cota mês a mês de deputados sorteados contra a página oficial; o robô relê os 2 anos anteriores aos domingos |
+| Virada do ano (visto antes, 28/12/2026): em 1º de janeiro o contador iria a zero e o Congresso sumiria do painel | Nada simulava uma data futura | testes do painel e dos deputados com data de janeiro; em dezembro, simule 2 de janeiro |
 
 **Padrões por trás deles**
 - Ausência de dado tratada como fato. Pergunte sempre: o robô não achou ou não existe?
