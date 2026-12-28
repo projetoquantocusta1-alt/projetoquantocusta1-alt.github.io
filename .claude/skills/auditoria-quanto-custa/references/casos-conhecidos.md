@@ -25,6 +25,7 @@
 | Virada do ano (visto antes, 28/12/2026): em 1º de janeiro o contador iria a zero e o Congresso sumiria do painel | Nada simulava uma data futura | testes do painel e dos deputados com data de janeiro; em dezembro, simule 2 de janeiro |
 | 1.431 cidades fora do mapa do Google por alguns minutos (28/12/2026) | O robô das páginas desistia na primeira falha de internet e tirava do mapa o estado que não respondeu | testes: baixar insiste; página que continua publicada fica no mapa |
 | 251 relatórios (103 cidades, 2017 a 2026) lidos de um consórcio de municípios com sede na cidade, no lugar da prefeitura ou somado a ela (Afogados da Ingazeira a R$ 21 por habitante). Passou como "a prefeitura digitou errado" | O código da cidade no Tesouro traz mais de uma instituição; a auditoria fazia a mesma pergunta que o robô, então os dois erravam juntos | `contas.so_prefeitura`; robô, vigia e auditoria só aceitam o que a prefeitura assinou |
+| 83 anos de 73 cidades com gasto que a própria prefeitura informou errado (relatório repetido de outra cidade, soma de valores já acumulados, relatório incompleto) | O painel mostrava o número sem aviso | robô marca `gasto_estranho`, a ficha avisa; a auditoria acusa o que estiver sem aviso |
 
 **Padrões por trás deles**
 - Ausência de dado tratada como fato. Pergunte sempre: o robô não achou ou não existe?

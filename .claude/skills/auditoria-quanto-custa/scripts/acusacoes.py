@@ -53,12 +53,13 @@ def prefeituras(raiz, _cfg):
                 q[1] += 1
             # valor por habitante fora do possível (troca de unidade, vírgula, coluna)
             hist = [l[ix["gasto_total"]] / l[ix["populacao"]] for a, l in m["anos"].items() if l[ix["gasto_total"]] and l[ix["populacao"]] and l[ix["periodo"]] == 6]
-            med = statistics.median(hist) if len(hist) >= 3 else None
+            bons = [v for v in hist if v >= 500]
+            med = statistics.median(bons) if len(bons) >= 3 else None
             for a, l in m["anos"].items():
                 g, hh = l[ix["gasto_total"]], l[ix["populacao"]]
                 if l[ix["periodo"]] == 6 and hh and g is not None:
                     v = g / hh
-                    if v < 500 or v > 60_000 or (med and (v > 5 * med or v < med / 5)):
+                    if (v < 500 or (not med and v > 60_000) or (med and (v > 5 * med or v < med / 5))) and m["nome"] not in {q[0] for q in M.get("gasto_estranho", {}).get(a, [])}:
                         extremos.append(f"{uf} {m['nome']} {a}: R$ {v:,.0f}/hab (normal: {med or 0:,.0f})")
         for i, (a, t) in fx.items():
             g = fx.get(2, [0, 0])
@@ -76,7 +77,7 @@ def prefeituras(raiz, _cfg):
     r.checar(f"Cobertura de {ano - 1} por tamanho de cidade sem buraco suspeito (menos de 80% num grupo = o robô pode não estar achando, não é prova de descumprimento)", baixa, (len(UFS) - len(pend)) * 3, "AVISO")
     r.add("INFO", f"Cobertura nacional de {ano - 1} por tamanho", {FAIXAS[i][2]: f"{a}/{t} = {100 * a / t:.0f}%" for i, (a, t) in sorted(faixa.items())})
     r.checar("Câmaras 'zeradas' em menos de 10% das cidades do estado", zer, len(UFS), "AVISO")
-    r.checar("Gasto por habitante plausível", extremos, 1 + sum(UFS.values()), "AVISO")
+    r.checar("Gasto por habitante plausível, ou com o aviso de que parece errado", extremos, 1 + sum(UFS.values()), "AVISO")
 
     # listas públicas de acusação no painel e no índice
     H = ler(dados(raiz, HUB) / "totais_hub.json")

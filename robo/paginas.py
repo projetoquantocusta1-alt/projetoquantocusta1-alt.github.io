@@ -128,6 +128,7 @@ def ler_cidades(local: Path | None) -> dict[str, list[dict]]:
             print(f"{uf}: sem dados agora; páginas anteriores mantidas")
             continue
         C, L = r["campos"], []
+        estranho = {(int(a), x[0]) for a, l in ((Fonte("quanto-custa-municipios" + ("" if uf == "CE" else f"-{uf.lower()}"), local).get("meta.json") or {}).get("gasto_estranho") or {}).items() for x in l}
         for m in r["municipios"]:
             A = {}
             for a, l in m["anos"].items():
@@ -136,7 +137,7 @@ def ler_cidades(local: Path | None) -> dict[str, list[dict]]:
                 if int(a) < INICIO or not fechado or not x.get("gasto_total") or not x.get("populacao"):
                     continue
                 ruim = x.get("situacao_camara") == "sem_balancete" or x.get("alerta") in ("zerada", "fora_do_padrao") or not x.get("camara")
-                A[int(a)] = {"total": x["gasto_total"], "pop": x["populacao"], "camara": None if ruim else x["camara"], "ver": x.get("n_vereadores"), "teto": x.get("teto_subsidio_vereador")}
+                A[int(a)] = {"total": x["gasto_total"], "pop": x["populacao"], "camara": None if ruim else x["camara"], "ver": x.get("n_vereadores"), "estranho": (int(a), m["nome"]) in estranho, "teto": x.get("teto_subsidio_vereador")}
             L.append({"nome": tit(m["nome"]) if uf == "CE" else m["nome"], "id": m["sim"] if uf == "CE" else m["ibge"], "anos": A})
         out[uf] = L
     return out
@@ -156,7 +157,7 @@ def cidades(local: Path | None, hoje: date) -> tuple[list[str], int]:
             s = slug(m["nome"])
             s = s if s not in vistos else f"{s}-{m['id']}"
             vistos.add(s)
-            plaus = [b for b, y in m["anos"].items() if y["total"] / y["pop"] >= MIN_HAB]
+            plaus = [b for b, y in m["anos"].items() if y["total"] / y["pop"] >= MIN_HAB and not y["estranho"]]
             a = max(plaus) if plaus else max(m["anos"])      # valor impossível de tão baixo não vira destaque
             x, nome, cam = m["anos"][a], m["nome"], m["anos"][a]["camara"]
             hab = x["total"] / x["pop"]
@@ -172,7 +173,7 @@ def cidades(local: Path | None, hoje: date) -> tuple[list[str], int]:
             else:
                 p.append(f"O gasto da câmara de {a} não aparece aqui porque veio zerado ou fora do padrão no relatório oficial.")
             if a < max(m["anos"]):
-                p.append(f"O destaque é {a} porque os valores enviados depois são baixos demais para uma prefeitura e não parecem confiáveis.")
+                p.append(f"O destaque é {a} porque os valores que a prefeitura enviou depois parecem errados.")
             n = notas.get((uf, str(m["id"])))
             ind = ""
             if n:
@@ -180,7 +181,7 @@ def cidades(local: Path | None, hoje: date) -> tuple[list[str], int]:
                 ind = (f"<h2>Nota das contas de {e(nome)}</h2><p>No <a href=\"/indice/?aba=cidades&amp;uf={u}\">Índice de Transparência e Governança</a>, {e(nome)} tem nota <b>{n['nota']} de 100</b>. "
                        "A nota mede se a prefeitura entrega as contas no prazo e se os números fecham. Ela não diz se o gasto foi bom ou honesto.</p>")
             t = tabela(["Ano", "Prefeitura e câmara", "Por habitante", "Só a câmara"],
-                       [[str(b), *([rs(y["total"]), rs(y["total"] / y["pop"])] if MIN_HAB <= y["total"] / y["pop"] <= FAIXA_HAB[1] else [SEM] * 2), rs(y["camara"]) if y["camara"] else SEM] for b, y in sorted(m["anos"].items(), reverse=True)])
+                       [[str(b), *([rs(y["total"]), rs(y["total"] / y["pop"])] if MIN_HAB <= y["total"] / y["pop"] <= FAIXA_HAB[1] and not y["estranho"] else [SEM] * 2), rs(y["camara"]) if y["camara"] else SEM] for b, y in sorted(m["anos"].items(), reverse=True)])
             painel = f"/quanto-custa-municipios/?{'' if uf == 'CE' else 'uf=' + u + '&amp;'}ano={a}&amp;ipca=0#municipio/{m['id']}"
             corpo = (cartoes(cs) + "".join(f"<p>{e(q)}</p>" for q in p) + f'<p><a class="fx-botao" href="{painel}">Ver a ficha completa de {e(nome)}</a></p>'
                      + f"<h2>Ano a ano</h2>{t}<p class=\"fx-nota\">Valores empenhados (reservados para pagamento), sem corrigir pela inflação. São os números declarados pela própria prefeitura. Fonte: {fonte}.</p>"
