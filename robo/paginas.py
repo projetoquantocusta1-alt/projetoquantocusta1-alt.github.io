@@ -279,13 +279,20 @@ def politicos(casa: str, local: Path | None, hoje: date) -> tuple[list[str], int
     return mapa, mudou
 
 
+def ainda_no_ar(raiz: Path) -> list[str]:
+    """Endereços do mapa anterior cuja página continua publicada: um estado que não respondeu hoje não some do Google."""
+    velho = raiz / "sitemap-fichas.xml"
+    urls = re.findall(rf"<loc>{SITE}(.*?)</loc>", velho.read_text("utf-8")) if velho.exists() else []
+    return [u for u in urls if (raiz / u / "index.html").exists()]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--local", type=Path)
     a = ap.parse_args(argv)
     hoje, mapa, falhou = date.today(), [], 0
-    for nome, prefixo, f in (("cidades", "cidades/", lambda: cidades(a.local, hoje)), ("deputados", "deputados-federais/", lambda: politicos("deputados", a.local, hoje)),
-                             ("senadores", "senadores/", lambda: politicos("senadores", a.local, hoje))):
+    for nome, f in (("cidades", lambda: cidades(a.local, hoje)), ("deputados", lambda: politicos("deputados", a.local, hoje)),
+                             ("senadores", lambda: politicos("senadores", a.local, hoje))):
         try:
             m, n = f()
             print(f"{nome}: {len(m)} endereços no mapa, {n} páginas novas ou atualizadas")
@@ -293,8 +300,7 @@ def main(argv=None) -> int:
         except Exception as x:  # noqa: BLE001
             falhou = 1
             print(f"{nome}: falhou ({x!r}); páginas anteriores mantidas")
-            velho = RAIZ / "sitemap-fichas.xml"
-            mapa += [u for u in re.findall(rf"<loc>{SITE}(.*?)</loc>", velho.read_text("utf-8")) if u.startswith(prefixo)] if velho.exists() else []
+    mapa += ainda_no_ar(RAIZ)
     (RAIZ / "sitemap-fichas.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                             + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in sorted(set(mapa))) + "</urlset>\n", "utf-8")
     return falhou

@@ -14,6 +14,7 @@ from collections import Counter
 import json
 import re
 import sys
+import time
 import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -49,6 +50,18 @@ EXCESSO_PCT = 0.80
 
 
 # ------------------------------------------------------------------ leitura
+def baixar(req, tentativas: int = 4) -> bytes:
+    """Baixa com novas tentativas (o GitHub recusa por alguns segundos quando há muitos pedidos). Arquivo que não existe: não insiste."""
+    for i in range(tentativas):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except Exception as x:  # noqa: BLE001
+            if getattr(x, "code", None) == 404 or i == tentativas - 1:
+                raise
+            time.sleep(5 * 3 ** i)
+
+
 class Fonte:
     """Lê os JSON publicados de um repositório (GitHub ou pasta local)."""
 
@@ -64,8 +77,7 @@ class Fonte:
                 v = json.loads(p.read_text("utf-8"))
             else:
                 req = urllib.request.Request(RAW.format(repo=self.repo, caminho=caminho), headers={"User-Agent": USER_AGENT})
-                with urllib.request.urlopen(req, timeout=60) as r:
-                    v = json.loads(r.read().decode("utf-8"))
+                v = json.loads(baixar(req).decode("utf-8"))
         except Exception:  # noqa: BLE001
             v = padrao
         self.cache[caminho] = v
