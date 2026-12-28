@@ -3,6 +3,7 @@ name: Páginas de cidades e políticos
 on:
   schedule:
     - cron: "23 13 2,16 * *"   # dias 2 e 16, 10:23 em Brasília: só grava as páginas que mudaram
+    - cron: "23 13 * * 1"      # toda segunda: a releitura de domingo muda os anos anteriores de deputados e senadores
   workflow_dispatch:
 
 permissions:
