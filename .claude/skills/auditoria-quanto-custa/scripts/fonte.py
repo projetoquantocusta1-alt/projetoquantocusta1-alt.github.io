@@ -143,6 +143,36 @@ def camara(raiz, cfg):
     return r.itens
 
 
+MESES = "JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ".split()
+
+
+def camara_paginas(raiz, cfg):
+    """Cota mês a mês de deputados sorteados = página oficial de hoje. A Câmara corrige o ano passado o ano todo; enquanto
+    não relemos, a diferença aparece na ficha como "sem nota" e parece suspeita."""
+    r = Registro("fonte oficial")
+    d, ano, sorte = dados(raiz, "quanto-custa-deputados"), time.gmtime().tm_year, random.Random(cfg["semente"])
+    for a in cfg.get("anos") or (ano - 1, ano - 2):
+        dif, n = [], 0
+        for x in sorte.sample(ler(d / str(a) / "resumo.json")["deputados"], cfg.get("deputados", 20)):
+            try:
+                t = baixar(f"https://www.camara.leg.br/deputados/{x['id']}?ano={a}", 40).decode("utf-8", "replace")
+            except Indisponivel:
+                continue
+            t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))
+            m = re.search(r"Cota parlamentar(?:(?!Verba de gabinete).)*?Gasto mensal((?:(?!Verba de gabinete).)*?)Detalhamento", t, re.I)
+            if not m:           # sem gasto de cota no ano: a página nem mostra o quadro
+                continue
+            n += 1
+            site = ler(d / str(a) / "dep" / f"{x['id']}.json")["mensal"]["cota"]
+            for mes, v in re.findall(rf"\b({'|'.join(MESES)}) (-?[\d.]+,\d\d)", m[1]):
+                v, s = float(v.replace(".", "").replace(",", ".")), site[MESES.index(mes)]
+                if abs(v - s) > 2:
+                    dif.append(f"{x['nome']} {mes}/{a}: página {v:,.0f} x site {s:,.0f}")
+            time.sleep(0.5)
+        r.checar(f"Câmara {a}: cota mês a mês igual à página oficial de hoje (deputados sorteados)", dif, n)
+    return r.itens
+
+
 def senado(raiz, cfg):
     r = Registro("fonte oficial")
     ano = time.gmtime().tm_year

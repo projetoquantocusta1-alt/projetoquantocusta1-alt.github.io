@@ -21,6 +21,7 @@
 | Deputados de 2009 a 2024 corrigidos só até a inflação do mês anterior (0,36% a menos) | O histórico era atualizado todo mês, a página de cada ano não; ninguém comparava os dois | contas: O que dava pra fazer? = soma de cada político |
 | Dívida "zero" em 101 cidades em 2026 (e 24 em anos antigos), como Cordeiro-RJ, que deve R$ 62 mi | O relatório já traz a coluna do próximo quadrimestre só com os limites da lei; o robô lia essa coluna vazia, dava o ano como encerrado e não voltava. As contas internas fechavam | contas: ano em andamento encerrado e dívida zero sem valores; fonte: dívida de cidades sorteadas |
 | Ceará: 20 cidades sem a dívida de 2025 (e mais em outros anos), com o relatório entregue | O robô do Ceará tem código próprio e não tinha recebido a correção dos outros estados: só procurava o relatório completo, e as menores entregam o simplificado | contas: cidades do Ceará sem dívida em ano encerrado |
+| 169 dos 562 deputados de 2025 com cota desatualizada (até R$ 16,8 mil; 28/12/2026), e a diferença aparecia como "sem nota" | A Câmara corrige o ano passado o ano todo e o robô só o relia até março. A checagem contra o arquivo descontava o "sem nota", que escondia a diferença | fonte: cota mês a mês de deputados sorteados contra a página oficial; o robô relê os 2 anos anteriores aos domingos |
 
 **Padrões por trás deles**
 - Ausência de dado tratada como fato. Pergunte sempre: o robô não achou ou não existe?
@@ -45,5 +46,7 @@
 - "Lista das 25 maiores" que não soma o total: é uma lista cortada.
 - Chico das Verduras (RR), 2011 a 2015, com cota de quase o dobro do limite: o arquivo da Câmara traz cada nota dele duas vezes (mesmo
   número de documento) e a página oficial da Câmara mostra o mesmo total dobrado (R$ 923.619,66 em 2013). Erro da fonte, não nosso.
+- Câmara 2023 (e outros anos de posse): a página do deputado reeleito mostra só de fevereiro em diante, a legislatura nova. O site inclui
+  janeiro, como o arquivo oficial. Compare mês a mês, nunca o total.
 - Emendas: diferença entre o arquivo da CGU e a cidade ou o CNPJ costuma ser pagamento "Sem informação" no código da emenda, que não dá
   para ligar a ano nem a autor. O site deixa de fora e avisa.
