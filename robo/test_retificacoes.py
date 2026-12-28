@@ -52,3 +52,10 @@ def test_primeira_vez(monkeypatch):
 def test_valor_ainda_nao_publicado_tenta_de_novo(monkeypatch):
     _api(monkeypatch, "2026-12-20T10:00:00Z", None)
     assert _c(["2026-01-30T10:00:00Z", 100.0, "2026-12-01"], 100.0) == (["2026-01-30T10:00:00Z", 100.0, "2026-12-22"], None)
+
+
+def test_consorcio_com_sede_na_cidade_nao_conta_como_prefeitura():
+    e = lambda inst, d: {"entregavel": "Relatório Resumido de Execução Orçamentária", "periodo": 6, "status_relatorio": "HO", "data_status": d, "instituicao": inst}
+    assert r.entrega([e("Prefeitura Municipal de X", "2026-01-10"), e("CONSORCIO Y", "2026-03-01")])[0] == "2026-01-10"
+    v = lambda inst, n: {"coluna": "DESPESAS EMPENHADAS ATÉ O BIMESTRE (b)", "conta": "DESPESAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)", "valor": n, "instituicao": inst}
+    assert r.total([v("CONSORCIO Y", 5), v("Prefeitura Municipal de X", 100)]) == 100

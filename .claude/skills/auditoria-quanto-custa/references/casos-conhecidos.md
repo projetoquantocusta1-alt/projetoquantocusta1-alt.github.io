@@ -24,6 +24,7 @@
 | 169 dos 562 deputados de 2025 com cota desatualizada (até R$ 16,8 mil; 28/12/2026), e a diferença aparecia como "sem nota" | A Câmara corrige o ano passado o ano todo e o robô só o relia até março. A checagem contra o arquivo descontava o "sem nota", que escondia a diferença | fonte: cota mês a mês de deputados sorteados contra a página oficial; o robô relê os 2 anos anteriores aos domingos |
 | Virada do ano (visto antes, 28/12/2026): em 1º de janeiro o contador iria a zero e o Congresso sumiria do painel | Nada simulava uma data futura | testes do painel e dos deputados com data de janeiro; em dezembro, simule 2 de janeiro |
 | 1.431 cidades fora do mapa do Google por alguns minutos (28/12/2026) | O robô das páginas desistia na primeira falha de internet e tirava do mapa o estado que não respondeu | testes: baixar insiste; página que continua publicada fica no mapa |
+| 251 relatórios (103 cidades, 2017 a 2026) lidos de um consórcio de municípios com sede na cidade, no lugar da prefeitura ou somado a ela (Afogados da Ingazeira a R$ 21 por habitante). Passou como "a prefeitura digitou errado" | O código da cidade no Tesouro traz mais de uma instituição; a auditoria fazia a mesma pergunta que o robô, então os dois erravam juntos | `contas.so_prefeitura`; robô, vigia e auditoria só aceitam o que a prefeitura assinou |
 
 **Padrões por trás deles**
 - Ausência de dado tratada como fato. Pergunte sempre: o robô não achou ou não existe?

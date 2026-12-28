@@ -42,17 +42,23 @@ def consultar(caminho: str, **q) -> list[dict]:
         off += d.get("limit") or 5000
 
 
+def da_prefeitura(x: dict) -> bool:
+    """O código da cidade traz também a câmara e os consórcios com sede nela: só vale o que a prefeitura assinou."""
+    inst = (x.get("instituicao") or "").strip().lower()
+    return not inst or inst.startswith("prefeitura")
+
+
 def entrega(itens: list[dict]) -> tuple[str, bool] | None:
     """(data e hora, simplificado?) do relatório do 6º bimestre entregue pela prefeitura; None se não há."""
     v = [(x["data_status"], "simplificado" in x["entregavel"].lower()) for x in itens
          if (x.get("entregavel") or "").startswith("Relatório Resumido") and int(x.get("periodo") or 0) == 6
-         and x.get("status_relatorio") in ("HO", "RE") and not (x.get("instituicao") or "").lower().startswith(("câmara", "camara"))]
+         and x.get("status_relatorio") in ("HO", "RE") and da_prefeitura(x)]
     return max(v) if v else None
 
 
 def total(itens: list[dict]) -> float | None:
     v = [float(x.get("valor") or 0) for x in itens if (x.get("coluna") or "").startswith("DESPESAS EMPENHADAS ATÉ O BIMESTRE")
-         and (x.get("conta") or "").strip().startswith("DESPESAS (EXCETO INTRA")]
+         and (x.get("conta") or "").strip().startswith("DESPESAS (EXCETO INTRA") and da_prefeitura(x)]
     return round(sum(v), 2) if v and sum(v) > 0 else None
 
 

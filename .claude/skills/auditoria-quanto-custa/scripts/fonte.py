@@ -40,12 +40,17 @@ def _tesouro(caminho, **q):
     raise Indisponivel(str(erro))
 
 
+def _prefeitura(x):
+    """O código da cidade no Tesouro traz também a câmara e consórcios de municípios com sede nela."""
+    return (x.get("instituicao") or "prefeitura").strip().lower().startswith("prefeitura")
+
+
 def _entregues(ibge, ano):
     """Leitura própria do extrato (não usa o código do robô: um erro lá não pode se esconder aqui)."""
     rreo, rgf = {}, {}
     for x in _tesouro("extrato_entregas", id_ente=ibge, an_referencia=ano):
         n = (x["entregavel"] or "").lower()
-        if x.get("status_relatorio") not in ("HO", "RE") or (x.get("instituicao") or "").lower().startswith("câmara"):
+        if x.get("status_relatorio") not in ("HO", "RE") or not _prefeitura(x):
             continue
         if n.startswith("relatório resumido"):
             rreo[x["periodo"]] = "simplificado" in n
@@ -74,6 +79,7 @@ def prefeituras(raiz, cfg):
             it = []
             for tipo in ("RREO", "RREO Simplificado"):
                 it = _tesouro("rreo", an_exercicio=a, nr_periodo=per, co_tipo_demonstrativo=tipo, no_anexo="RREO-Anexo 02", id_ente=ib)
+                it = [x for x in it if _prefeitura(x)]
                 if it:
                     break
             emp = [x for x in it if x["coluna"].startswith("DESPESAS EMPENHADAS ATÉ O BIMESTRE")]

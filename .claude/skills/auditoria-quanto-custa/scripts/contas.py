@@ -145,6 +145,23 @@ def divida_lida(raiz, cfg):
     return r.itens
 
 
+def so_prefeitura(raiz, cfg):
+    """Cada relatório guardado foi assinado pela própria prefeitura (28/12/2026: 251 eram de consórcios com sede na cidade)."""
+    r = Registro("contas")
+    fora, n = [], 0
+    for uf in cfg.get("ufs", UFS):
+        b = dados(raiz, f"quanto-custa-municipios-{uf.lower()}").parent.parent / "dados_brutos"
+        for tipo in ("siconfi", "rgf"):
+            for p in sorted((b / tipo).glob("[0-9]*.json")):
+                for a, x in ler(p).items():
+                    i = (x.get("instituicao") or "") if isinstance(x, dict) else ""
+                    n += bool(i)
+                    if i and not i.lower().startswith("prefeitura"):
+                        fora.append(f"{uf} {p.stem} {a}: {i[:60]}")
+    r.checar("Relatório lido no Tesouro é da prefeitura, e não de um consórcio", fora, n)
+    return r.itens
+
+
 def prefeituras(raiz, _cfg):
     r = Registro("contas")
     H = ler(dados(raiz, HUB) / "totais_hub.json")
