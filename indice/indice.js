@@ -100,7 +100,7 @@ function como() {
   const D = S.d, ass = S.aba === "assembleias";
   const pesos = (ass ? D.pesos.assembleias : D.pesos.municipios).map(([, nome, peso, txt]) => `<div class="ix-peso"><b>${esc(nome)} <span>${peso}</span></b><p>${esc(txt)}</p></div>`).join("");
   const limites = ass ? [
-    "Por enquanto só as Assembleias do Ceará e da Bahia têm nota, porque são as que os robôs do projeto já coletam todo dia. As outras entram à medida que o robô testa cada uma.",
+    "Os robôs do projeto já coletam cinco Assembleias: Ceará, Bahia, Rio Grande do Norte, Minas Gerais e Santa Catarina. Por enquanto só Ceará e Bahia têm nota; as outras três ainda aguardam avaliação.",
     "Quando o site de uma Assembleia não responde ao robô, isso ainda não vira nota zero: o bloqueio pode ser só para robôs, e não para o cidadão. Vamos conferir de outra forma antes.",
     "Um critério que ainda não deu para verificar fica fora da conta (aparece como \"fora\"), e a nota é calculada sobre os outros, na mesma proporção.",
     "Os pontos de cada critério vêm das dificuldades reais que o robô encontrou e estão escritos nas provas. Só a pontualidade é recalculada sozinha todo dia; os outros critérios são revistos quando a Assembleia muda o site.",
