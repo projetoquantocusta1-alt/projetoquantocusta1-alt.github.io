@@ -2,12 +2,13 @@
 
 Página de entrada do projeto: https://quantocustaum.com/
 
-- Mostra o contador do ano (deputados federais + senadores + câmaras e gabinetes dos municípios do Ceará) e leva aos três sites.
+- Mostra os contadores do ano (Congresso; câmaras municipais dos 26 estados) e leva aos outros sites: deputados federais e estaduais,
+  senadores, prefeituras e câmaras, dívida pública, devedores, incentivos fiscais e emendas.
 - A página não calcula nada: lê só `dados/totais_hub.json`.
 
 ## O Mensageiro (`robo/mensageiro.py`)
-Robô do GitHub Actions (`.github/workflows/mensageiro.yml`), 3 vezes por dia, depois dos robôs dos outros sites.
-Não consulta nenhum site do governo: lê os arquivos que os outros três repositórios já publicaram
+Robô do GitHub Actions (`.github/workflows/mensageiro.yml`), 4 vezes por dia, depois dos robôs dos outros sites.
+Não consulta nenhum site do governo: lê os arquivos que os outros repositórios já publicaram
 (`raw.githubusercontent.com`) e grava `dados/totais_hub.json`. Se uma esfera não responder, mantém o último número bom.
 
 Testes: `python -m pytest -q robo`. Teste com cópias locais: `python robo/mensageiro.py --local /pasta/com/os/repositorios`.

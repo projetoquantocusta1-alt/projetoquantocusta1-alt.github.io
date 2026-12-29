@@ -408,6 +408,8 @@ def demais(raiz, _cfg):
     corte = (date.fromisoformat(V["inicio"]) - timedelta(days=60)).isoformat()      # o vigia só pode ver mudança posterior ao início dele
     mud = [x for v in V["anos"].values() for x in v["mudancas"]]
     r.checar("Cidade só aparece como 'refez as contas' com entrega nova no Tesouro", [f"{x[1]} {x[2]}: entrega de {x[3]}" for x in mud if x[3] < corte], max(1, len(mud)))
+    pf = ler(dados(raiz, "quanto-custa-devedores") / "cruzamento.json")["totais"]["por_fonte"]
+    r.checar("Devedores: todas as fontes do cruzamento trouxeram dados", [f"{f}: R$ 0" for f, v in pf.items() if not v[0]], len(pf))
     # ---------- incentivos fiscais
     b = dados(raiz, "isencao-fiscal")
     S, E, X = ler(b / "resumo.json"), ler(b / "empresas.json"), ler(b / "cruzamento.json")

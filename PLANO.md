@@ -17,6 +17,8 @@
 
 # Plano: um repositório por estado (decidido em 13/11/2026)
 
+> **Concluído em dezembro de 2026:** os 26 estados estão no ar. O texto abaixo fica como registro da decisão; o estado atual está no `CONTEXTO.md`, seção 10.
+
 ## Decisão
 - **Um repositório por estado** para os municípios (e, no futuro, deputados estaduais e governador do mesmo estado),
   em vez de juntar estados em 2 ou 3 repositórios grandes.

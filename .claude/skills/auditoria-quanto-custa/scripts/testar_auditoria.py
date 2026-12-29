@@ -155,6 +155,7 @@ CASOS = [
     ("resposta do índice diferente do Tesouro", lambda c: c.js(HUB + "/dados/indice.json", _resp), contas.demais, "respostas = Ranking", "#X#"),
     ("desconto por retificação errado", lambda c: c.js(HUB + "/dados/indice.json", _desc), contas.demais, "respostas = Ranking", "#X#"),
     ("cidade acusada de refazer as contas sem entrega nova", lambda c: c.js(HUB + "/dados/retificacoes.json", lambda d: d["anos"]["2025"]["mudancas"].append(["2303709", "CE", "Cidade #X#", "2026-01-30", 2.0, 1.0, "2026-12-29"])), contas.demais, "refez as contas", "#X#"),
+    ("fonte do cruzamento de devedores vazia", lambda c: c.js("quanto-custa-devedores/docs/dados/cruzamento.json", lambda d: d["totais"]["por_fonte"].update(senadores=[0, 0])), contas.demais, "fontes do cruzamento", "senadores"),
     ("cidade refez o relatório e o site não atualizou", lambda c: c.js(HUB + "/dados/retificacoes.json", lambda d: d["anos"]["2025"]["municipios"]["2800308"].__setitem__(1, 123.45)), contas.demais, "última versão entregue", "123.45"),
     ("índice fala em diferença sem ter o documento", lambda c: c.js(HUB + "/dados/indice.json", _semdoc), acusacoes.prefeituras, "quando falta o documento", "#X#"),
     ("arquivo do ranking diferente do Tesouro", lambda c: c.js(HUB + "/dados/ranking_siconfi.json", lambda d: d["municipios"]["2304400"].__setitem__(1, .1234)), fonte.ranking_siconfi, "Ranking do Siconfi", "0.1234"),
