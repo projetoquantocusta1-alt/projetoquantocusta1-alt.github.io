@@ -76,6 +76,8 @@ def conferir(ibge: str, uf: str, nome: str, velho: list | None, base: float | No
                         no_anexo="RREO-Anexo 02", id_ente=ibge))
     if v is None:                               # retificação ainda sem valores na API: tenta de novo na próxima volta
         return [velho[0] if velho else None, antes, dia], None
+    if velho and velho[0] and e[0] < velho[0]:   # entrega mais ANTIGA que a já vista: mudou a nossa leitura, e não a cidade
+        return [e[0], v, dia], None
     if antes is None or abs(v - antes) < 0.01:
         return [e[0], v, dia], None
     return [e[0], v, dia], [ibge, uf, nome, e[0][:10], antes, v, dia]

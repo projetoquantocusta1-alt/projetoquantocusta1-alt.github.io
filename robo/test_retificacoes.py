@@ -59,3 +59,9 @@ def test_consorcio_com_sede_na_cidade_nao_conta_como_prefeitura():
     assert r.entrega([e("Prefeitura Municipal de X", "2026-01-10"), e("CONSORCIO Y", "2026-03-01")])[0] == "2026-01-10"
     v = lambda inst, n: {"coluna": "DESPESAS EMPENHADAS ATÉ O BIMESTRE (b)", "conta": "DESPESAS (EXCETO INTRA-ORÇAMENTÁRIAS) (I)", "valor": n, "instituicao": inst}
     assert r.total([v("CONSORCIO Y", 5), v("Prefeitura Municipal de X", 100)]) == 100
+
+
+def test_entrega_mais_antiga_corrige_a_leitura_sem_acusar_a_cidade(monkeypatch):
+    """29/12/2026: ao separar os consórcios, 13 cidades do Ceará viraram "refizeram as contas" com entregas de janeiro."""
+    _api(monkeypatch, "2026-01-30T10:00:00Z", 90)
+    assert _c(["2026-04-17T10:00:00Z", 100.0, "2026-12-20"], None) == (["2026-01-30T10:00:00Z", 90.0, "2026-12-22"], None)

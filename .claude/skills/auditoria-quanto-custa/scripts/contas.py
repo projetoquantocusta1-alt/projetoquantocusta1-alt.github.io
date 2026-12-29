@@ -8,7 +8,7 @@ import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 
-from datetime import date
+from datetime import date, timedelta
 
 from base import HUB, SO_DADOS, UFS, Registro, dados, ler, pasta, perto
 
@@ -404,6 +404,10 @@ def demais(raiz, _cfg):
                     if abs(l[g] - w[1]) > .01:
                         velho.append(f"{u} {m['nome']} {a}: site {l[g]:,.2f} x Tesouro {w[1]:,.2f} (entrega de {w[0][:10]})")
     r.checar("Prefeituras: gasto do ano fechado = última versão entregue ao Tesouro", velho, n)
+    V = ler(dados(raiz, HUB) / "retificacoes.json")
+    corte = (date.fromisoformat(V["inicio"]) - timedelta(days=60)).isoformat()      # o vigia só pode ver mudança posterior ao início dele
+    mud = [x for v in V["anos"].values() for x in v["mudancas"]]
+    r.checar("Cidade só aparece como 'refez as contas' com entrega nova no Tesouro", [f"{x[1]} {x[2]}: entrega de {x[3]}" for x in mud if x[3] < corte], max(1, len(mud)))
     # ---------- incentivos fiscais
     b = dados(raiz, "isencao-fiscal")
     S, E, X = ler(b / "resumo.json"), ler(b / "empresas.json"), ler(b / "cruzamento.json")
