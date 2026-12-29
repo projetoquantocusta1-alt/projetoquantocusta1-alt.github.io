@@ -127,6 +127,13 @@ _fce = next((str(f.relative_to(p)) for p in [pasta(RAIZ, SO_DADOS[0])  / "docs/d
 
 
 # (nome, estrago, checagem, trecho do nome da checagem, marca que tem de aparecer no resultado)
+def _pagina(t):
+    """Troca o último valor da linha de 2023, seja qual for: um valor fixo aqui deixa de existir quando a fonte corrige o dado."""
+    novo, n = re.subn(r"(<tr><td>2023[^\n]*?<td>)[^<]*(</td></tr>)", r"\g<1>R$ 99.999.999\2", t, count=1)
+    assert n, "a página não tem a linha de 2023: nada foi plantado"
+    return novo
+
+
 CASOS = [
     ("valor da câmara alterado na lista", lambda c: c.js(M + "pe/docs/dados/resumo.json", _cam), contas.prefeituras, "lista = ficha", "#X#"),
     ("total do painel diferente do estado", lambda c: c.js(HUB + "/dados/totais_hub.json", _soma(["esferas", "municipios_ba", "registrado_ano"], 5e8)), contas.prefeituras, "Painel principal", "BA registrado"),
@@ -140,8 +147,8 @@ CASOS = [
     ("total dos devedores alterado", lambda c: c.js("quanto-custa-devedores/docs/dados/resumo.json", _soma(["total", 0], 1e9)), contas.demais, "Devedores: cada quadro", "base"),
     ("juros da dívida alterados", lambda c: c.js("quanto-custa-divida/docs/dados/divida.json", _soma(["resumo", "juros_12m"], 9000)), contas.demais, "Dívida pública", "juros"),
     ("incentivo de uma empresa alterado", lambda c: c.js("isencao-fiscal/docs/dados/empresas.json", lambda d: d[0].__setitem__(3, d[0][3] + 1e6)), contas.demais, "Incentivos: empresas", "empresas"),
-    ("valor errado na página própria de uma cidade", lambda c: c.txt(HUB + "/cidades/ce/sobral/index.html", lambda t: t.replace("29.785.338</td>", "39.785.338</td>")), contas.paginas, "ano fechado = painel", "39,785,338"),
-    ("valor errado na página própria de um deputado", lambda c: c.txt(HUB + "/deputados-federais/andre-figueiredo/index.html", lambda t: t.replace("2.763.605</td>", "3.763.605</td>")), contas.paginas, "ano fechado = painel", "3,763,605"),
+    ("valor errado na página própria de uma cidade", lambda c: c.txt(HUB + "/cidades/ce/sobral/index.html", _pagina), contas.paginas, "ano fechado = painel", "99,999,999"),
+    ("valor errado na página própria de um deputado", lambda c: c.txt(HUB + "/deputados-federais/andre-figueiredo/index.html", _pagina), contas.paginas, "ano fechado = painel", "99,999,999"),
     ("estado fora da lista nacional da dívida", lambda c: c.txt("quanto-custa-municipios/docs/todos.js", lambda t: t.replace(', sc: "Santa Catarina"', "")), contas.paginas, "Todos os estados", "falta SC"),
     ("arquivo do site ignorado pelo GitHub Pages", lambda c: c.txt("quanto-custa-devedores/docs/dados/_x.json", lambda t: "[]"), codigo.rodar, "ignorado pelo GitHub Pages", "_x.json"),
     ("nota do índice alterada", lambda c: c.js(HUB + "/dados/indice.json", _soma(["municipios", 0, "nota"], -40)), contas.demais, "Índice: nota", ""),
