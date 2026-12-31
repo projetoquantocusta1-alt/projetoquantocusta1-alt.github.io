@@ -25,7 +25,7 @@ const dataLocal = (iso) => { const [a, m, d] = iso.split("-").map(Number); retur
 const ESF = {
   deputados: { cor: "var(--dep)", k: "Câmara dos Deputados", nome: "Deputados federais", ir: "Ver deputados, notas e presença" },
   senadores: { cor: "var(--sen)", k: "Senado Federal", nome: "Senadores", ir: "Ver senadores e cada nota" },
-  municipios: { cor: "var(--mun)", k: "Prefeituras e câmaras", nome: "Prefeitos e vereadores", ir: "Ver minha cidade, nota a nota" },
+  municipios: { cor: "var(--mun)", txt: "#8A5A10", k: "Prefeituras e câmaras", nome: "Prefeitos e vereadores", ir: "Ver minha cidade, nota a nota" },
 };
 // estados das prefeituras: o Ceará vem do TCE-CE; os outros, do Tesouro Nacional (SICONFI), cada um no seu repositório
 const UF_NOME = { CE: "Ceará", BA: "Bahia", PE: "Pernambuco", PB: "Paraíba", RN: "Rio Grande do Norte", MA: "Maranhão", PI: "Piauí", AL: "Alagoas", SE: "Sergipe", GO: "Goiás", MT: "Mato Grosso", MS: "Mato Grosso do Sul", AC: "Acre", AM: "Amazonas", AP: "Amapá", PA: "Pará", RO: "Rondônia", RR: "Roraima", TO: "Tocantins" };
@@ -90,8 +90,9 @@ function contador(T) {
   $("#cont-ritmo").innerHTML = porSeg ? `+ <b>${brl(porSeg, 2)}</b> por segundo · <b>${curto(porSeg * 86400)}</b> por dia` : "";
   const mun = T.esferas.municipios, sics = sicEsferas(T);
   $("#cont-nota").textContent = "Uma estimativa que corre em tempo real: soma o que já foi gasto e segue no ritmo do ano. Os valores são corrigidos pela inflação, para dar para comparar com outros anos.";
+  $("#cont-mun").hidden = !(cm && mun);
   if (cm && mun) {
-    $("#cont-mun").hidden = false;
+    $("#cont-mun").classList.remove("espera");
     $("#cont-mun-nota").textContent = `No Ceará, os gabinetes do prefeito e do vice ficam de fora desta conta: gastaram ${curto(hoje(mun.gabinetes_registrado_ano))} em ${T.ano}, mas aí dentro entram coisas como comunicação, cerimonial e outros programas.` +
       (mun.pago_ano && mun.registrado_ano > mun.pago_ano ? ` No Ceará, o contador sobe no ritmo do que já saiu de fato dos cofres (${curto(hoje(mun.pago_ano))}), e não do que foi só reservado no orçamento (${curto(hoje(mun.registrado_ano))}): a folha e os contratos são reservados de uma vez no começo do ano e pagos aos poucos.` : "") +
       (mun.cobertura < mun.total_municipios ? ` Ainda em coleta: ${mun.cobertura} de ${mun.total_municipios} cidades com dados de ${T.ano}.` : "") +
@@ -213,7 +214,7 @@ function cartao(id, x, T) {
   const avisos = `${aviso}${avisoBa}${avisoDiv}`;
   const avisoBloco = avisos.trim() ? `<details class="card-saiba"><summary>Saiba mais sobre estes dados</summary><div class="card-saiba-corpo">${avisos}</div></details>` : "";
   return `<article class="cartao" style="--c:${e.cor}">
-    <div class="k"><span>${e.k}</span>${tag ? `<span class="tag">${tag}</span>` : ""}</div>
+    <div class="k"${e.txt ? ` style="color:${e.txt}"` : ""}><span>${e.k}</span>${tag ? `<span class="tag">${tag}</span>` : ""}</div>
     <h3>${e.nome}</h3><p class="quem">${quem}</p>
     <div class="valor"><b class="num">${valor}</b><span>${valorRot}${x.meses && x.meses < 12 ? " (até agora)" : ""}</span></div>
     ${pagoLiq ? `<p class="valor-sub">desse valor, <b class="num">${curto(pagoLiq)}</b> já saíram de fato dos cofres</p>` : ""}
@@ -400,6 +401,7 @@ async function iniciar() {
     T = await r.json();
   } catch {
     $("#contador").textContent = "—";
+    $("#cont-mun").hidden = true;
     $("#cont-nota").textContent = "Os totais ainda estão sendo preparados pelo robô. Volte em alguns minutos.";
     $("#cartoes").innerHTML = Object.keys(ESF).map((k) => cartao(k, null)).join("");
     return;
