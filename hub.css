@@ -309,11 +309,11 @@ dialog.empresa::backdrop { background: rgba(20,40,63,.55); }
 .div-top .d-acima { color: var(--vermelho); font-weight: 700; font-size: .85em; }
 
 /* ---------------------------------------------------------------- home: blocos recolhidos + guia interativo */
-.guia-linha { margin: 20px 0 4px; }
+.guia-linha { margin: 20px auto 4px; }
 .guia-btn { display: inline-flex; align-items: center; gap: 8px; background: #E6F0F9; color: var(--azul-esc); border: 1px solid var(--linha); border-radius: 999px; padding: 9px 16px; font: 700 14px var(--sans); cursor: pointer; }
 .guia-btn:hover { background: #d8e8f6; }
 .guia-btn .emoji { font-size: 16px; }
-.recolhe { border: 1px solid var(--linha); border-radius: 12px; margin: 12px 0; background: var(--painel); }
+.recolhe { border: 1px solid var(--linha); border-radius: 12px; width: min(1148px, calc(100% - 32px)); margin: 12px auto; background: var(--painel); }
 .recolhe > summary { list-style: none; cursor: pointer; padding: 15px 18px; display: flex; align-items: center; gap: 12px; }
 .recolhe > summary::-webkit-details-marker { display: none; }
 .recolhe > summary::before { content: "▸"; color: var(--azul); font-size: 14px; line-height: 1; }
@@ -346,3 +346,33 @@ dialog.empresa::backdrop { background: rgba(20,40,63,.55); }
 #contador-ext, #contador-mun-ext { min-height: 27px; }
 #cont-ritmo { min-height: 20px; }
 .carregando { min-height: 480px; }
+
+/* movimento: só opacidade e transform (não empurra a página) e nada para quem pediu menos movimento no aparelho */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes surge { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes cresce { from { transform: scaleY(0); } }
+  @keyframes aparece { from { opacity: 0; transform: translateY(-6px); } }
+
+  .cartoes .cartao { animation: surge .55s cubic-bezier(.2,.7,.2,1) backwards; }
+  .cartoes .cartao:nth-child(2) { animation-delay: .1s; }
+  .cartoes .cartao:nth-child(3) { animation-delay: .2s; }
+  .cartao, .mini { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+  .cartao .ir span:last-child, .mini b i { transition: transform .22s ease; }
+  @media (hover: hover) {
+    .cartao:hover, .mini:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(16,36,58,.12); }
+    .cartao:hover .ir span:last-child, .mini:hover b i { transform: translateX(5px); }
+  }
+
+  .barras { transform-origin: bottom; animation: cresce .8s .25s cubic-bezier(.2,.7,.2,1) backwards; }
+
+  .busca input, .busca button { transition: box-shadow .2s ease, background-color .2s ease, transform .1s ease; }
+  .busca button:active, .guia-btn:active { transform: scale(.97); }
+  .recolhe > summary { transition: background-color .2s ease; }
+  .recolhe[open] > :not(summary) { animation: aparece .3s ease; }
+  dialog.empresa[open] { animation: surge .28s ease; }
+
+  @supports (animation-timeline: view()) {
+    .barras { animation: cresce linear backwards; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+    .rodape-cartoes .mini { animation: surge linear backwards; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
