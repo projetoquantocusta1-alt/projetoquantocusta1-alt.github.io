@@ -213,11 +213,38 @@ def links(l: list[tuple[str, str]], raiz: str) -> str:
 
 
 # ------------------------------------------------------------------ deputados federais e senadores
+CADEIRAS = {"deputados": 513, "senadores": 81}
+FECHADO: dict[str, tuple[int, float]] = {}      # último ano fechado e gasto total de cada casa
+
+
+def media(casa: str, total: float) -> tuple[float, float]:
+    """Custo médio de uma vaga (por mês, por ano): o total do ano dividido pelas cadeiras."""
+    ano = total / CADEIRAS[casa]
+    return ano / 12, ano
+
+
+def mil(v: float) -> str:
+    return f"R$ {num(round(v / 1000))} mil"
+
+
+def inicial(html: str, ano: int, total: float) -> str:
+    """Título e descrição da página inicial com o custo do último ano fechado do Congresso."""
+    titulo = "Quanto custam os políticos do Brasil por ano? — Quanto Custa"
+    desc = (f"Deputados federais e senadores custaram {curto(total)} em {ano}. Veja quanto custa cada político, sua prefeitura "
+            "e sua câmara, com dados oficiais.")
+    html = re.sub(r"<title>.*?</title>", lambda _: f"<title>{e(titulo)}</title>", html, count=1)
+    for chave, valor in (("og:title", titulo), ("twitter:title", titulo), ("og:description", desc), ("twitter:description", desc), ("description", desc)):
+        html, n = re.subn(rf'(<meta (?:name|property)="{chave}" content=")[^"]*', lambda m, v=valor: m[1] + e(v), html, count=1)
+        if not n:
+            raise RuntimeError(f"página inicial sem {chave}")
+    return html
+
+
 def politicos(casa: str, local: Path | None, hoje: date) -> tuple[list[str], int]:
     dep = casa == "deputados"
     f, chave, total = Fonte("quanto-custa-" + casa, local), casa, "custo_mandato" if dep else "custo"
     pasta, grupo = ("deputados-federais", "Deputados federais") if dep else ("senadores", "Senadores")
-    pess, meses, falta = {}, {}, {}
+    pess, meses, falta, soma, fator = {}, {}, {}, {}, {}
     for a in range(2009, hoje.year + 1):
         r = f.get(f"{a}/resumo.json")
         if not r:
@@ -225,6 +252,7 @@ def politicos(casa: str, local: Path | None, hoje: date) -> tuple[list[str], int
                 raise RuntimeError(f"{casa} {a}: resumo indisponível")
             continue
         meses[a] = r["meses_decorridos"]
+        soma[a], fator[a] = sum(x[total] for x in r[chave]), r.get("fator_ipca")
         if dep:      # meses em que a Câmara ainda não tem a verba de gabinete de quase ninguém
             falta[a] = [m + 1 for m in range(meses[a]) if sum(1 for x in r[chave] if x["mensal"]["gabinete"][m]) < 50]
         for x in r[chave]:
@@ -274,8 +302,17 @@ def politicos(casa: str, local: Path | None, hoje: date) -> tuple[list[str], int
         lista.append((f"{nome} ({sig})", s))
         mapa.append(cam)
     q = "um deputado federal" if dep else "um senador"
-    mudou += pagina(f"{pasta}/", f"{grupo}: quanto custa cada um — Quanto Custa", f"Lista de {grupo.lower()} em ordem alfabética, com o custo de cada um: salário, cota parlamentar{', gabinete' if dep else ''} e gastos ano a ano.",
-                    f"Quanto custa {q}? Lista de A a Z", f"<p>São {num(len(lista))} nomes que exerceram o mandato em {ult - 1} ou {ult}, com suplentes. Escolha um para ver o custo.</p>" + links(lista, f"/{pasta}/")
+    af = max(b for b in meses if meses[b] >= 12)      # último ano fechado
+    FECHADO[casa] = (af, soma[af])
+    mes, ano = media(casa, soma[af])
+    um = q.split(" ", 1)[1]
+    hoje_txt = f" Em valores de hoje, corrigidos pela inflação, são {mil(mes * fator[af])} por mês e {curto(ano * fator[af])} por ano." if fator[af] else ""
+    conta = ("A conta soma salário, cota parlamentar, verba de gabinete e auxílios" if dep else
+             "A conta soma só salário e cota parlamentar: os funcionários do gabinete não entram, por isso não compare com o valor dos deputados")
+    abre = (f"<p><b>Em {af}, {q} custou em média {mil(mes)} por mês, ou {curto(ano)} no ano.</b>{hoje_txt}</p>"
+            f'<p class="fx-nota">{conta}. É o gasto total de {af} dividido pelas {CADEIRAS[casa]} vagas e por 12 meses.</p>')
+    mudou += pagina(f"{pasta}/", f"Quanto custa {q} por mês e por ano?", f"Em média, {mil(mes)} por mês e {curto(ano)} por ano em {af}, {'com salário, cota, gabinete e auxílios' if dep else 'só com salário e cota'}. Veja quanto custa cada {um.split()[0]}.",
+                    f"Quanto custa {q} por mês e por ano?", abre + f"<h2>Lista de A a Z</h2><p>São {num(len(lista))} nomes que exerceram o mandato em {ult - 1} ou {ult}, com suplentes. Escolha um para ver o custo.</p>" + links(lista, f"/{pasta}/")
                     + f'<p><a class="fx-botao" href="/quanto-custa-{casa}/">Comparar no painel</a></p>', [])
     return mapa, mudou
 
@@ -301,6 +338,13 @@ def main(argv=None) -> int:
         except Exception as x:  # noqa: BLE001
             falhou = 1
             print(f"{nome}: falhou ({x!r}); páginas anteriores mantidas")
+    if len(FECHADO) == 2 and len({a for a, _ in FECHADO.values()}) == 1:      # as duas casas com o mesmo ano fechado
+        arq = RAIZ / "index.html"
+        velho = arq.read_text("utf-8")
+        novo = inicial(velho, FECHADO["deputados"][0], sum(v for _, v in FECHADO.values()))
+        if novo != velho:
+            arq.write_text(novo, "utf-8")
+            print("página inicial: título e descrição atualizados")
     mapa += ainda_no_ar(RAIZ)
     (RAIZ / "sitemap-fichas.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                             + "".join(f"<url><loc>{SITE}{u}</loc></url>\n" for u in sorted(set(mapa))) + "</urlset>\n", "utf-8")
