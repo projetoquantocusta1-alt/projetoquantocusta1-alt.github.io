@@ -1,5 +1,6 @@
 """7. CÓDIGO: testes, sintaxe e os padrões que já causaram erro aqui."""
 import ast
+import json
 import re
 import subprocess
 import sys
@@ -17,6 +18,37 @@ def _falta_em_erro(arv, rel):
                 if isinstance(m, ast.Dict) and any(isinstance(k, ast.Constant) and k.value == "falta" for k in m.keys):
                     out.append(f"{rel}:{n.lineno}")
     return out
+
+
+def _conjuntos(o):
+    """Todo "Dataset" dos dados para o Google, inclusive os citados dentro de outro (isPartOf)."""
+    if isinstance(o, dict):
+        if "Dataset" in str(o.get("@type")):
+            yield o
+        for v in o.values():
+            yield from _conjuntos(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _conjuntos(v)
+
+
+def dados_para_o_google(ps):
+    """O Search Console recusa conjunto de dados sem descrição (50 a 5.000 letras) e avisa sem licença ou autor."""
+    ruins, n = [], 0
+    for x, p in ps.items():
+        for f in ([p / "index.html", *p.glob("*/index.html")] if x == HUB else p.glob("docs/*.html")):
+            if not f.exists():
+                continue
+            for bloco in re.findall(r'<script type="application/ld\+json">(.*?)</script>', f.read_text("utf-8"), re.S):
+                try:
+                    achados = list(_conjuntos(json.loads(bloco)))
+                except ValueError:
+                    ruins.append(f"{x}/{f.name}: ilegível")
+                    continue
+                n += len(achados)
+                ruins += [f"{x}/{f.relative_to(p)}: {d.get('name')}" for d in achados
+                          if not (d.get("name") and d.get("license") and d.get("creator") and 50 <= len(d.get("description") or "") <= 5000)]
+    return ruins, n
 
 
 def rodar(raiz, _cfg):
@@ -72,6 +104,7 @@ def rodar(raiz, _cfg):
         if (w / "index.html").exists() and not (w / ".nojekyll").exists():
             some += [f"{p.name}/{f.relative_to(w)}" for f in w.rglob("_*") if ".git" not in f.parts and "__pycache__" not in f.parts]
     r.checar("Nenhum arquivo do site é ignorado pelo GitHub Pages (nome com _ sem .nojekyll)", some, len(ps))
+    r.checar("Dados para o Google: todo conjunto tem descrição, licença e autor", *dados_para_o_google(ps))
     r.checar("Nenhuma página com a assinatura antiga do projeto", velho, len(ps))
     siconfi = [p for x, p in ps.items() if re.search(r"municipios-..$", x)]
     r.checar("Robôs estaduais pedem também o relatório simplificado", [p.name for p in siconfi if "Simplificado" not in (p / "coletor/siconfi.py").read_text("utf-8")], len(siconfi))

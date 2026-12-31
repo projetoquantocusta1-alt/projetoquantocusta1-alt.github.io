@@ -55,3 +55,5 @@
   janeiro, como o arquivo oficial. Compare mês a mês, nunca o total.
 - Emendas: diferença entre o arquivo da CGU e a cidade ou o CNPJ costuma ser pagamento "Sem informação" no código da emenda, que não dá
   para ligar a ano nem a autor. O site deixa de fora e avisa.
+- Search Console, dez/2026: "campo description não encontrado" em nove páginas. O conjunto geral, citado em `isPartOf`, também precisa de
+  descrição, licença e autor. Ganhou checagem em `codigo.py`.

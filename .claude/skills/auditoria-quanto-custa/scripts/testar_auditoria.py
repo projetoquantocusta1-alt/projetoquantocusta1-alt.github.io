@@ -174,6 +174,7 @@ CASOS = [
     ("erro de rede virando 'não entregou'", lambda c: c.txt(M + "ma/atualizar.py", lambda t: t + "\ndef f():\n    try:\n        g()\n    except Exception:\n        return {'falta': 'hoje'}\n"), codigo.rodar, "Erro de consulta", M + "ma"),
     ("correção que não chegou a um estado", lambda c: c.txt(M + "to/coletor/siconfi.py", lambda t: t + "\n# velho\n"), codigo.rodar, "idênticos", "TO"),
     ("erro de sintaxe no JavaScript", lambda c: c.txt("quanto-custa-senadores/docs/app.js", lambda t: t + "\nfunction ( {"), codigo.rodar, "sintaxe", "senadores"),
+    ("conjunto de dados sem descrição para o Google", lambda c: c.txt("quanto-custa-senadores/docs/index.html", lambda t: t.replace('"description":"Quanto custam os políticos', '"x":"Quanto custam os políticos')), codigo.rodar, "Dados para o Google", "senadores"),
     ("assinatura antiga numa página", lambda c: c.txt("quanto-custa-divida/docs/index.html", lambda t: t + "<!-- Sociedade do Progresso -->"), codigo.rodar, "assinatura", "divida"),
     ("robô parado", lambda c: c.txt(M + "ap/docs/dados/meta.json", lambda t: re.sub(r'("(?:gerado_em|atualizado_em)":\s*")\d{4}', r"\g<1>2020", t)), robos.rodar, "Dados atualizados", M + "ap"),
     ("relatório diário no vermelho", lambda c: c.txt("quanto-custa-senadores/AUDITORIA.md", lambda t: "🔴 algo"), robos.rodar, "AUDITORIA.md", "senadores"),
