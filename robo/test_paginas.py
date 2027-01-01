@@ -41,3 +41,11 @@ def test_media_por_vaga_e_pagina_inicial():
     assert novo.count("custaram R$ 1,5 bilhão em 2030") == 3 and "<title>Quanto custam os políticos do Brasil por ano?" in novo
     assert P.inicial(novo, 2030, 1_451_103_681) == novo      # rodar de novo não muda nada
     assert velho.split("<body>")[1] == novo.split("<body>")[1]
+
+
+def test_ano_que_acabou_de_terminar_nao_vira_ano_fechado():
+    d = P.date
+    assert not P.completo(2026, 12, [], d(2027, 1, 4))                      # notas de dezembro ainda chegando
+    assert not P.completo(2026, 12, [8, 9, 10, 11, 12], d(2027, 5, 3))      # verba de gabinete só até julho
+    assert P.completo(2026, 12, [], d(2027, 4, 5)) and not P.completo(2027, 3, [], d(2027, 4, 5))
+    assert P.completo(2024, 12, [12], d(2027, 1, 4))                        # falta antiga já é avisada na página

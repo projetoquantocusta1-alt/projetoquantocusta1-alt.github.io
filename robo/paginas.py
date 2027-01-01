@@ -217,6 +217,12 @@ CADEIRAS = {"deputados": 513, "senadores": 81}
 FECHADO: dict[str, tuple[int, float]] = {}      # último ano fechado e gasto total de cada casa
 
 
+def completo(ano: int, meses: int, falta: list[int], hoje: date) -> bool:
+    """O ano já pode ser apresentado como fechado? O que acabou de terminar espera até abril (as notas de dezembro chegam depois)
+    e espera também a verba de gabinete: em 01/2027 a Câmara só tinha publicado a de 2026 até julho."""
+    return meses >= 12 and (ano < hoje.year - 1 or (hoje.month >= 4 and not falta))
+
+
 def media(casa: str, total: float) -> tuple[float, float]:
     """Custo médio de uma vaga (por mês, por ano): o total do ano dividido pelas cadeiras."""
     ano = total / CADEIRAS[casa]
@@ -258,17 +264,18 @@ def politicos(casa: str, local: Path | None, hoje: date) -> tuple[list[str], int
         for x in r[chave]:
             pess.setdefault(x["id"], {})[a] = x
     ult = max(meses)
+    fim = {b: completo(b, meses[b], falta.get(b) or [], hoje) for b in meses}
     atuais = {i: A for i, A in pess.items() if max(A) >= ult - 1}
     mapa, mudou, lista, vistos = [f"{pasta}/"], 0, [], set()
     for i, A in sorted(atuais.items(), key=lambda kv: (slug(kv[1][max(kv[1])]["nome"]), kv[0])):
-        fechados = [b for b in A if meses[b] >= 12]
-        a = max(fechados) if fechados and max(fechados) >= ult - 1 else max(A)      # ano completo é comparável; o corrente, não
+        fechados = [b for b in A if fim[b]]
+        a = max(fechados) if fechados and max(fechados) >= hoje.year - 2 else max(A)      # ano completo é comparável; o corrente, não
         x, c = A[a], A[a]["custos"]
         n = A[max(A)]
         nome, sig, s = n["nome"], f"{n['partido']}-{n['uf']}", slug(n["nome"])
         s = s if s not in vistos else f"{s}-{x['uf'].lower()}-{i}"
         vistos.add(s)
-        ate = f"em {a}" if meses[a] >= 12 else f"em {a}, até {MESES[meses[a]]}"
+        ate = f"em {a}" if fim[a] else f"em {a}, até {MESES[meses[a]]}" if meses[a] < 12 else f"em {a}, com dados ainda incompletos"
         avisos = []
         for b in sorted(A, reverse=True):
             if falta.get(b) and b >= 2013:
@@ -290,7 +297,7 @@ def politicos(casa: str, local: Path | None, hoje: date) -> tuple[list[str], int
         if maior:
             p.append("Onde a cota foi mais usada: " + "; ".join(f"{k} ({curto(v)})" for v, k in maior) + ".")
         t1 = tabela(["Tipo de gasto", "Valor " + ate], [[k, rs(v)] for k, v in partes])
-        t2 = tabela(["Ano", "Custo total", "Cota"], [[str(b) + ("" if meses[b] >= 12 else f" (até {MESES[meses[b]][:3]}.)"), rs(y[total]), rs(y["custos"].get("cota_parlamentar" if dep else "ceaps") or 0)] for b, y in sorted(A.items(), reverse=True)])
+        t2 = tabela(["Ano", "Custo total", "Cota"], [[str(b) + ("" if fim[b] else f" (até {MESES[meses[b]][:3]}.)" if meses[b] < 12 else " (incompleto)"), rs(y[total]), rs(y["custos"].get("cota_parlamentar" if dep else "ceaps") or 0)] for b, y in sorted(A.items(), reverse=True)])
         painel = f"/quanto-custa-{casa}/?ano={a}&amp;ipca=0#{'dep' if dep else 'sen'}-{i}"
         corpo = (cartoes(cs) + "".join(f"<p>{e(q)}</p>" for q in p) + f'<p><a class="fx-botao" href="{painel}">Ver a ficha completa, com as notas fiscais</a></p>'
                  + f"<h2>De onde vem esse custo</h2>{t1}<h2>Ano a ano</h2>{t2}<p class=\"fx-nota\">Valores sem corrigir pela inflação. O painel completo também mostra os valores corrigidos. O ano pode ter menos de 12 meses de mandato.{aviso} Esses gastos são previstos em regra; aparecer aqui não indica irregularidade. "
@@ -302,7 +309,7 @@ def politicos(casa: str, local: Path | None, hoje: date) -> tuple[list[str], int
         lista.append((f"{nome} ({sig})", s))
         mapa.append(cam)
     q = "um deputado federal" if dep else "um senador"
-    af = max(b for b in meses if meses[b] >= 12)      # último ano fechado
+    af = max(b for b in meses if fim[b])      # último ano fechado
     FECHADO[casa] = (af, soma[af])
     mes, ano = media(casa, soma[af])
     um = q.split(" ", 1)[1]
