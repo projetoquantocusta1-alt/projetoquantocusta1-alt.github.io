@@ -117,8 +117,21 @@ def soma_categorias(cats: dict, regex: str) -> float:
     return sum(v for k, v in (cats or {}).items() if rx.search(k))
 
 
+def sem_gabinete(r: dict) -> list[int]:
+    """Meses em que a Câmara ainda não publicou a verba de gabinete (quase ninguém com valor)."""
+    ds = [x for x in r.get("deputados") or [] if (x.get("mensal") or {}).get("gabinete")]
+    return [m + 1 for m in range(r.get("meses_decorridos") or 0) if sum(1 for x in ds if x["mensal"]["gabinete"][m]) < 50] if ds else []
+
+
+def completo(ano: int, meses: int, falta: list[int], hoje: date) -> bool:
+    """O ano já pode ser apresentado como fechado? O que acabou de terminar espera até abril (as notas de dezembro chegam depois)
+    e espera também a verba de gabinete: em 01/2027 a Câmara só tinha publicado a de 2026 até julho."""
+    return meses >= 12 and (ano < hoje.year - 1 or (hoje.month >= 4 and not falta))
+
+
 # ------------------------------------------------------------------ esferas
-def deputados(f: Fonte, ano: int) -> dict:
+def deputados(f: Fonte, ano: int, hoje: date | None = None) -> dict:
+    hoje = hoje or date.today()
     meta = f.get("meta.json") or {}
     hist = (f.get("historico.json") or {}).get("anos") or []
     r = f.get(f"{ano}/resumo.json")
@@ -130,14 +143,19 @@ def deputados(f: Fonte, ano: int) -> dict:
     cont = ritmo(ano, ja, md, p.get("restante") if md < 12 else None)
     if p.get("total_ano"):
         cont["teto"] = r2(p["total_ano"])
-    fechados = [a for a in hist if a.get("meses_decorridos") == 12 and a["ano"] < ano]
+    falta = {ano: sem_gabinete(r)}
+    if ano - 1 == hoje.year - 1:      # o painel já virou: o ano anterior ainda pode estar incompleto
+        falta[ano - 1] = sem_gabinete(f.get(f"{ano - 1}/resumo.json") or {})
+    cheio = {a["ano"]: completo(a["ano"], a.get("meses_decorridos") or 0, falta.get(a["ano"]) or [], hoje) for a in hist}
+    fechados = [a for a in hist if cheio[a["ano"]] and a["ano"] < ano]
     ult = max(fechados, key=lambda a: a["ano"]) if fechados else None
     pres = f.get(f"{ano}/presenca.json") or {}
     dias = sum(v.get("dias", 0) for v in (pres.get("deputados") or {}).values())
     faltas = sum(v.get("faltas", 0) for v in (pres.get("deputados") or {}).values())
     return {
         "ano": ano, "total_ano": r2(ja), "previsto_ano": cont["teto"], "meses": md, "contador": cont,
-        "historico": [[a["ano"], r2(a.get("total_corrigido") or a.get("total")), a.get("meses_decorridos") == 12] for a in sorted(hist, key=lambda a: a["ano"])],
+        "incompleto": md >= 12 and not completo(ano, md, falta[ano], hoje), "sem_gabinete": falta[ano],
+        "historico": [[a["ano"], r2(a.get("total_corrigido") or a.get("total")), cheio[a["ano"]]] for a in sorted(hist, key=lambda a: a["ano"])],
         "desde": min((a["ano"] for a in hist), default=ano),
         "cadeiras": CADEIRAS["deputados"],
         "por_cadeira": {"ano": ult["ano"], "valor": r2(ult["total_corrigido"] / CADEIRAS["deputados"])} if ult else None,
@@ -148,7 +166,8 @@ def deputados(f: Fonte, ano: int) -> dict:
     }
 
 
-def senadores(f: Fonte, ano: int) -> dict:
+def senadores(f: Fonte, ano: int, hoje: date | None = None) -> dict:
+    hoje = hoje or date.today()
     meta = f.get("meta.json") or {}
     anos = sorted(meta.get("anos") or [])
     r = f.get(f"{ano}/resumo.json")
@@ -163,7 +182,7 @@ def senadores(f: Fonte, ano: int) -> dict:
         x = f.get(f"{a}/resumo.json")
         if not x:
             continue
-        fechado = bool(x.get("fechado")) or a < ano
+        fechado = completo(a, 12 if x.get("fechado") or a < ano else 0, [], hoje)
         cats: dict = {}
         for s in x.get("senadores") or []:
             for k, v in (s.get("categorias") or {}).items():
@@ -175,6 +194,7 @@ def senadores(f: Fonte, ano: int) -> dict:
     maior = max(r.get("senadores") or [], key=lambda s: (s.get("custos") or {}).get("ceaps", 0), default=None)
     return {
         "ano": ano, "total_ano": r2(r.get("total")), "previsto_ano": cont["teto"], "meses": md, "contador": cont,
+        "incompleto": md >= 12 and not completo(ano, md, [], hoje),
         "historico": hist, "desde": anos[0] if anos else ano, "cadeiras": CADEIRAS["senadores"],
         "cota_ano": r2(r.get("total_ceaps")),
         "maior_cota": {"nome": maior.get("nome"), "valor": r2(maior["custos"]["ceaps"])} if maior else None,

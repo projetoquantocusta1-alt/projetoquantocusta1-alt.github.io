@@ -20,7 +20,7 @@ from html import escape as e
 from pathlib import Path
 
 from indice import INICIO, tit
-from mensageiro import SICONFI, Fonte
+from mensageiro import SICONFI, Fonte, completo, sem_gabinete
 
 RAIZ = Path(__file__).resolve().parents[1]
 SITE = "https://quantocustaum.com/"
@@ -217,12 +217,6 @@ CADEIRAS = {"deputados": 513, "senadores": 81}
 FECHADO: dict[str, tuple[int, float]] = {}      # último ano fechado e gasto total de cada casa
 
 
-def completo(ano: int, meses: int, falta: list[int], hoje: date) -> bool:
-    """O ano já pode ser apresentado como fechado? O que acabou de terminar espera até abril (as notas de dezembro chegam depois)
-    e espera também a verba de gabinete: em 01/2027 a Câmara só tinha publicado a de 2026 até julho."""
-    return meses >= 12 and (ano < hoje.year - 1 or (hoje.month >= 4 and not falta))
-
-
 def media(casa: str, total: float) -> tuple[float, float]:
     """Custo médio de uma vaga (por mês, por ano): o total do ano dividido pelas cadeiras."""
     ano = total / CADEIRAS[casa]
@@ -260,7 +254,7 @@ def politicos(casa: str, local: Path | None, hoje: date) -> tuple[list[str], int
         meses[a] = r["meses_decorridos"]
         soma[a], fator[a] = sum(x[total] for x in r[chave]), r.get("fator_ipca")
         if dep:      # meses em que a Câmara ainda não tem a verba de gabinete de quase ninguém
-            falta[a] = [m + 1 for m in range(meses[a]) if sum(1 for x in r[chave] if x["mensal"]["gabinete"][m]) < 50]
+            falta[a] = sem_gabinete(r)
         for x in r[chave]:
             pess.setdefault(x["id"], {})[a] = x
     ult = max(meses)

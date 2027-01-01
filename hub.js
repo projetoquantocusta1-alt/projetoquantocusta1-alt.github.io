@@ -79,6 +79,15 @@ function fatorAno(T) {
   const d = T.esferas?.deputados, h = (d?.historico || []).find((x) => x[0] === T.ano);
   return h && d.total_ano ? h[1] / d.total_ano : 1;   // dados antigos: total corrigido ÷ total da época
 }
+const MES_NOME = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+// ano que acabou mas ainda não tem todos os dados: diz o que falta (some sozinho quando os dados chegam)
+function faltaDado(x) {
+  if (x.meses && x.meses < 12) return " (até agora)";
+  if (!x.incompleto) return "";
+  const g = x.sem_gabinete || [];
+  if (g.length && g[0] > 1 && g[0] + g.length === 13) return ` (incompleto: a Câmara só publicou a verba de gabinete até ${MES_NOME[g[0] - 2]})`;
+  return g.length ? ` (incompleto: falta a verba de gabinete de ${g.length === 1 ? MES_NOME[g[0] - 1] : `${g.length} meses`})` : " (notas de dezembro ainda chegando)";
+}
 function contador(T) {
   // principal: Congresso Nacional; câmaras do Ceará num contador à parte (não misturar Brasil com um estado)
   const cs = ["deputados", "senadores"].map((k) => (T.contador || {})[k]).filter(Boolean);
@@ -89,7 +98,8 @@ function contador(T) {
   $("#cont-rot .ano").textContent = T.ano;
   $("#cont-ritmo").innerHTML = porSeg ? `+ <b>${brl(porSeg, 2)}</b> por segundo · <b>${curto(porSeg * 86400)}</b> por dia` : "";
   const mun = T.esferas.municipios, sics = sicEsferas(T);
-  $("#cont-nota").textContent = "Uma estimativa que corre em tempo real: soma o que já foi gasto e segue no ritmo do ano. Os valores são corrigidos pela inflação, para dar para comparar com outros anos.";
+  if (!porSeg) $("#cont-rot").innerHTML = `Gasto de <span class="ano">${T.ano}</span> já publicado do <b>Congresso Nacional</b> (513 deputados federais e 81 senadores)`;
+  $("#cont-nota").textContent = !porSeg ? `${cs.length && (T.esferas.deputados?.incompleto || T.esferas.senadores?.incompleto) ? `Ainda faltam dados de ${T.ano}: o valor muda quando a Câmara e o Senado publicam. ` : ""}Valores corrigidos pela inflação. O das câmaras municipais, abaixo, é uma estimativa do ano.` : "Uma estimativa que corre em tempo real: soma o que já foi gasto e segue no ritmo do ano. Os valores são corrigidos pela inflação, para dar para comparar com outros anos.";
   $("#cont-mun").hidden = !(cm && mun);
   if (cm && mun) {
     $("#cont-mun").classList.remove("espera");
@@ -123,7 +133,7 @@ const BARRAS_DICA = "toque numa barra";
 function barras(hist) {
   const h = (hist || []).slice(-12), mx = Math.max(...h.map((x) => x[1]), 1);
   if (!h.length) return "";
-  const rot = ([a, v, completo]) => `${a}: ${curto(v)}${completo ? "" : " (até agora)"}`;
+  const rot = ([a, v, completo]) => `${a}: ${curto(v)}${completo ? "" : a < new Date().getFullYear() ? " (incompleto)" : " (até agora)"}`;
   return `<div class="barras-box"><div class="barras" role="img" aria-label="Custo por ano, corrigido pela inflação: ${esc(h.map(rot).join("; "))}">${h.map((x) =>
     `<i class="${x[2] ? "" : "parcial"}" style="height:${Math.max(4, (x[1] / mx) * 100)}%" data-r="${esc(rot(x))}"></i>`).join("")}</div>
     <div class="barras-anos" aria-hidden="true"><span>${h[0][0]}</span><span class="barras-leg">${BARRAS_DICA}</span><span>${h[h.length - 1][0]}</span></div></div>`;
@@ -216,7 +226,7 @@ function cartao(id, x, T) {
   return `<article class="cartao" style="--c:${e.cor}">
     <div class="k"${e.txt ? ` style="color:${e.txt}"` : ""}><span>${e.k}</span>${tag ? `<span class="tag">${tag}</span>` : ""}</div>
     <h3>${e.nome}</h3><p class="quem">${quem}</p>
-    <div class="valor"><b class="num">${valor}</b><span>${valorRot}${x.meses && x.meses < 12 ? " (até agora)" : ""}</span></div>
+    <div class="valor"><b class="num">${valor}</b><span>${valorRot}${faltaDado(x)}</span></div>
     ${pagoLiq ? `<p class="valor-sub">desse valor, <b class="num">${curto(pagoLiq)}</b> já saíram de fato dos cofres</p>` : ""}
     ${partes}${barras(hist)}
     ${avisoBloco}

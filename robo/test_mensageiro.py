@@ -84,3 +84,18 @@ def test_primeiro_de_janeiro_mostra_o_ano_fechado(monkeypatch):
     monkeypatch.setattr(M, "montar_ano", falso)
     assert M.montar(hoje=date(2027, 1, 1))["ano"] == 2026
     assert M.montar(hoje=date(2026, 12, 31))["ano"] == 2026
+
+
+def test_ano_que_acabou_com_dado_faltando_aparece_como_incompleto(tmp_path):
+    d = tmp_path / "quanto-custa-deputados" / "docs" / "dados"
+    ate = lambda n: {"meses_decorridos": 12, "total_camara": 90, "deputados": [{"mensal": {"gabinete": [1] * n + [0] * (12 - n)}}] * 60}  # noqa: E731
+    _g(d / "historico.json", {"anos": [{"ano": a, "meses_decorridos": 12, "total": 100, "total_corrigido": 513 * a} for a in (2025, 2026)]})
+    _g(d / "2026" / "resumo.json", ate(7))
+    f = M.Fonte("quanto-custa-deputados", tmp_path)
+    x = M.deputados(f, 2026, M.date(2027, 5, 1))
+    assert x["incompleto"] and x["sem_gabinete"] == [8, 9, 10, 11, 12] and [h[2] for h in x["historico"]] == [True, False]
+    _g(d / "2026" / "resumo.json", ate(12))
+    f = M.Fonte("quanto-custa-deputados", tmp_path)
+    assert M.deputados(f, 2026, M.date(2027, 1, 5))["incompleto"]          # notas de dezembro ainda chegando
+    x = M.deputados(f, 2026, M.date(2027, 4, 5))
+    assert not x["incompleto"] and x["historico"][-1][2]
