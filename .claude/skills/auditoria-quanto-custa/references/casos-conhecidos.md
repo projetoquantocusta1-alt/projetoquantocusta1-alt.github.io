@@ -57,3 +57,5 @@
   para ligar a ano nem a autor. O site deixa de fora e avisa.
 - Search Console, dez/2026: "campo description não encontrado" em nove páginas. O conjunto geral, citado em `isPartOf`, também precisa de
   descrição, licença e autor. Ganhou checagem em `codigo.py`.
+- Virada de 2026 para 2027: a Câmara só tinha publicado a verba de gabinete de 2026 até julho, e o painel passou a mostrar o ano como completo
+  em 1º de janeiro. Ganhou aviso na página inicial, regra no robô (ano só fecha em abril e sem mês faltando) e checagem em `contas.py`.

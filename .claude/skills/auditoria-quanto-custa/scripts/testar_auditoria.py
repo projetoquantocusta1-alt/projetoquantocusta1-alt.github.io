@@ -138,6 +138,7 @@ CASOS = [
     ("valor da câmara alterado na lista", lambda c: c.js(M + "pe/docs/dados/resumo.json", _cam), contas.prefeituras, "lista = ficha", "#X#"),
     ("total do painel diferente do estado", lambda c: c.js(HUB + "/dados/totais_hub.json", _soma(["esferas", "municipios_ba", "registrado_ano"], 5e8)), contas.prefeituras, "Painel principal", "BA registrado"),
     ("valor errado no O que dava pra fazer", lambda c: c.js(HUB + "/dados/totais_hub.json", _soma(["dava", "anos", "2025", "deputados", "hospedagem"], 1e6)), contas.dava, "O que dava pra fazer", "deputados 2025"),
+    ("ano com verba de gabinete faltando dado como completo", lambda c: c.js(HUB + "/dados/totais_hub.json", lambda d: [h.__setitem__(2, True) for h in d["esferas"]["deputados"]["historico"]]), contas.ano_incompleto, "Ano com dado faltando", "deputados"),
     ("cidade ligada ao político com outro valor", lambda c: c.js("quanto-custa-emendas/docs/dados/c/2312908.json", lambda d: d["aut"][0][5].__setitem__(-1, 9e8)), contas.emendas, "cidade -> político", "2312908"),
     ("político que não está no quadro de sócios", lambda c: c.js("quanto-custa-emendas/docs/socios/politicos.json", lambda d: d.__setitem__("d1", [["00000001", "X", "Sócio", ""]])), contas.emendas, "aparece no quadro do CNPJ", "00000001"),
     ("dívida zero lida de coluna vazia", lambda c: c.js("quanto-custa-municipios-rr/docs/dados/divida.json", lambda d: d["municipios"][0]["por_ano"].__setitem__(str(__import__("datetime").date.today().year), [0.0, 0.0, 1, 1])), contas.divida_lida, "ano em andamento", "RR"),

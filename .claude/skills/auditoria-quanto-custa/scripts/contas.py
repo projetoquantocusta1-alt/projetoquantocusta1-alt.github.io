@@ -76,6 +76,23 @@ def dava(raiz, _cfg):
     return r.itens
 
 
+def ano_incompleto(raiz, _cfg):
+    """Ano em que falta a verba de gabinete de meses inteiros não pode aparecer no painel como ano completo."""
+    r, ruim, n = Registro("contas"), [], 0
+    h = {a: cheio for a, _v, cheio in ler(dados(raiz, HUB) / "totais_hub.json")["esferas"]["deputados"]["historico"]}
+    for a in (ANO_ATUAL - 1, ANO_ATUAL):
+        p = dados(raiz, "quanto-custa-deputados") / str(a) / "resumo.json"
+        if not p.exists() or a not in h:
+            continue
+        n += 1
+        R = ler(p)
+        sem = [m + 1 for m in range(R["meses_decorridos"]) if sum(1 for d in R["deputados"] if d["mensal"]["gabinete"][m]) < 50]
+        if h[a] and sem:
+            ruim.append(f"deputados {a}: painel diz completo, mas falta a verba de gabinete dos meses {sem}")
+    r.checar("Ano com dado faltando aparece como incompleto", ruim, n)
+    return r.itens
+
+
 def emendas(raiz, _cfg):
     """Emendas: totais por ano, ligações político <-> cidade <-> CNPJ nos dois sentidos, e o mesmo valor do site dos deputados."""
     r = Registro("contas")
