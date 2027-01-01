@@ -197,7 +197,7 @@ def cidades(local: Path | None, hoje: date) -> tuple[list[str], int]:
                 mapa.append(c)
         mudou += pagina(f"cidades/{u}/", f"Quanto gastam as prefeituras e câmaras: {est}", f"Lista das {len(lista)} cidades do estado ({est}) com o gasto da prefeitura e da câmara municipal, por habitante e ano a ano.",
                         f"Prefeituras e câmaras: {est}", f"<p>São {num(len(lista))} cidades. Escolha uma para ver quanto gastam a prefeitura e a câmara.</p>" + links(lista, f"/cidades/{u}/")
-                        + f'<p><a class="fx-botao" href="/quanto-custa-municipios/{"" if uf == "CE" else "?uf=" + u}">Comparar as cidades no painel</a></p>', [("Cidades", "cidades/")])
+                        + f'<p><a class="fx-botao" href="/quanto-custa-municipios/?uf={u}">Comparar as cidades no painel</a></p>', [("Cidades", "cidades/")])
         mapa.append(f"cidades/{u}/")
     qtd = lambda u: sum(1 for _ in (RAIZ / "cidades" / u.lower()).glob("*/index.html"))
     ufs = [(f"{NOMES[u]} ({num(qtd(u))} cidades)", u.lower()) for u in sorted(NOMES, key=lambda u: slug(NOMES[u])) if (RAIZ / "cidades" / u.lower() / "index.html").exists()]

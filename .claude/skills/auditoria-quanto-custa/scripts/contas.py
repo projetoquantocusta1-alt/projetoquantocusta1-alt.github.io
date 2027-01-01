@@ -93,6 +93,37 @@ def ano_incompleto(raiz, _cfg):
     return r.itens
 
 
+def cidades_brasil(raiz, _cfg):
+    """Página inicial dos municípios: cada cidade da lista nacional = resumo do estado dela, e o total = soma das linhas."""
+    r, dif, n = Registro("contas"), [], 0
+    hub = dados(raiz, HUB)
+    L, B = ler(hub / "cidades.json"), ler(hub / "municipios.json")
+    a, C = str(L["ano"]), [dict(zip(L["colunas"], l)) for l in L["cidades"]]
+    f = ler(dados(raiz, "quanto-custa-municipios") / "meta.json")["ipca"]["fatores"][a]
+    por = defaultdict(dict)
+    for c in C:
+        por[c["uf"]][c["id"]] = c
+    for uf in ["CE", *UFS]:
+        uf = uf.upper()
+        R = ler(dados(raiz, "quanto-custa-municipios" + ("" if uf == "CE" else f"-{uf.lower()}")) / "resumo.json")
+        it, ic = R["campos"].index("gasto_total"), R["campos"].index("camara")
+        for m in R["municipios"]:
+            n += 1
+            c, x = por[uf].get(str(m.get("sim") or m["ibge"])), m["anos"].get(a)
+            if not c:
+                dif.append(f"{uf} {m['nome']}: fora da lista nacional")
+                continue
+            for k, i in (("total", it), ("camara", ic)):
+                if c[k] is not None and (not x or abs(c[k] - x[i] * f) > 2):
+                    dif.append(f"{uf} {m['nome']} {k}: página {c[k]:,} x estado {(x[i] * f) if x else None}")
+    for k, t in (("total", "total"), ("camara", "camaras")):
+        s = sum(c[k] or 0 for c in C)
+        if abs(s - B["brasil"][t]) > len(C):
+            dif.append(f"Brasil {t}: {B['brasil'][t]:,} x soma {s:,}")
+    r.checar("Página inicial dos municípios = resumo de cada estado", dif, n)
+    return r.itens
+
+
 def emendas(raiz, _cfg):
     """Emendas: totais por ano, ligações político <-> cidade <-> CNPJ nos dois sentidos, e o mesmo valor do site dos deputados."""
     r = Registro("contas")

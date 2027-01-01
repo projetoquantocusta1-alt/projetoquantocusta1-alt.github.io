@@ -37,6 +37,9 @@ jobs:
         run: |
           python robo/ranking_siconfi.py || echo "ranking do Tesouro falhou, arquivo anterior mantido"
           python robo/indice.py || echo "indice falhou, arquivo anterior mantido"
+      - name: Lista de todas as cidades (página inicial dos municípios)
+        # se um estado não responder, o arquivo anterior fica no ar
+        run: python robo/cidades.py || echo "lista de cidades falhou, arquivo anterior mantido"
       - name: Publicar
         run: |
           git config user.name  "robo-quanto-custa"
